@@ -44,6 +44,17 @@ Download available mobile builds from the [GitHub Releases](https://github.com/a
 - Android: APK
 - iOS: IPA, subject to Apple signing and distribution requirements
 
+## CI/CD
+
+GitHub Actions runs quality checks on pushes and pull requests to `main`.
+
+Releases are triggered by `v*` tags or manual dispatch. The release workflow builds:
+
+- `Awash-Dev-eWallet-vVERSION-android.apk`
+- `Awash-Dev-eWallet-vVERSION-ios.ipa`
+
+Release builds require the configured Android and iOS signing secrets.
+
 ## Getting Started
 
 Requirements:
