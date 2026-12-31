@@ -1,4 +1,4 @@
-package com.example.absher
+package com.awashdev.ewallet
 
 import io.flutter.embedding.android.FlutterFragmentActivity
 
