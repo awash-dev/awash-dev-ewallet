@@ -85,14 +85,13 @@ jobs:
 
           if [ -n "$missing" ]; then
             echo "::warning::Missing Android signing secrets:$missing"
-            echo "::warning::Building a testing/debug APK. This is not a production-signed APK."
-            flutter build apk --debug
-            apk_path="build/app/outputs/flutter-apk/app-debug.apk"
+            echo "::warning::Building a release APK signed with the debug key. This is for testing only, not production signing."
           else
             echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/keystore.jks
-            flutter build apk --release
-            apk_path="build/app/outputs/flutter-apk/app-release.apk"
           fi
+
+          flutter build apk --release
+          apk_path="build/app/outputs/flutter-apk/app-release.apk"
 
           test -s "$apk_path"
           mv "$apk_path" awash-dev-ewallet-android.apk
