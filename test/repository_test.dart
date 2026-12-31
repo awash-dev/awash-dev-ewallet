@@ -91,7 +91,11 @@ void main() {
     expect(repo.walletId, '999');
 
     // Restart: a new repository with the same storage reads the same data.
-    final repo2 = DocumentRepository(store: store, blobs: blobs, crypto: crypto);
+    final repo2 = DocumentRepository(
+      store: store,
+      blobs: blobs,
+      crypto: crypto,
+    );
     await repo2.load();
     expect(repo2.documents.length, 1);
     expect(repo2.documents.first.documentNumber, 'P-100');
@@ -102,64 +106,67 @@ void main() {
     await repo2.close();
   });
 
-  test('import rejects bad version and bad ids without changing data', () async {
-    final repo = DocumentRepository(
-      store: MemoryDocumentStore(),
-      blobs: MemoryBlobStore(),
-      crypto: CryptoService.inMemory(),
-    );
-    await repo.load();
-    await repo.saveDocument(
-      const DocumentRecord(
-        id: '',
-        type: DocumentType.passport,
-        fullName: 'Keep',
-        documentNumber: 'K-1',
-      ),
-    );
-
-    Future<Uint8List> backupWith(Map<String, dynamic> payload) async {
-      final crypto = CryptoService.inMemory();
-      return crypto.encryptWithPassword(
-        Uint8List.fromList(utf8.encode(jsonEncode(payload))),
-        'secret123',
+  test(
+    'import rejects bad version and bad ids without changing data',
+    () async {
+      final repo = DocumentRepository(
+        store: MemoryDocumentStore(),
+        blobs: MemoryBlobStore(),
+        crypto: CryptoService.inMemory(),
       );
-    }
+      await repo.load();
+      await repo.saveDocument(
+        const DocumentRecord(
+          id: '',
+          type: DocumentType.passport,
+          fullName: 'Keep',
+          documentNumber: 'K-1',
+        ),
+      );
 
-    final badVersion = await backupWith({
-      'app': 'absher',
-      'version': 99,
-      'documents': [],
-    });
-    await expectLater(
-      repo.importBackup(badVersion, 'secret123'),
-      throwsA(isA<FormatException>()),
-    );
-    expect(repo.documents.length, 1);
+      Future<Uint8List> backupWith(Map<String, dynamic> payload) async {
+        final crypto = CryptoService.inMemory();
+        return crypto.encryptWithPassword(
+          Uint8List.fromList(utf8.encode(jsonEncode(payload))),
+          'secret123',
+        );
+      }
 
-    final badId = await backupWith({
-      'app': 'absher',
-      'version': 1,
-      'documents': [
-        {
-          'record': {'id': '../evil', 'type': 'passport', 'fullName': 'X'},
-        },
-      ],
-    });
-    await expectLater(
-      repo.importBackup(badId, 'secret123'),
-      throwsA(isA<FormatException>()),
-    );
-    expect(repo.documents.length, 1);
+      final badVersion = await backupWith({
+        'app': 'absher',
+        'version': 99,
+        'documents': [],
+      });
+      await expectLater(
+        repo.importBackup(badVersion, 'secret123'),
+        throwsA(isA<FormatException>()),
+      );
+      expect(repo.documents.length, 1);
 
-    // Settings are exported and returned on import.
-    final backup = await repo.exportBackup(
-      'secret123',
-      settings: {'locale': 'en'},
-    );
-    final restored = await repo.importBackup(backup, 'secret123');
-    expect(restored['locale'], 'en');
-    expect(repo.documents.single.fullName, 'Keep');
-    await repo.close();
-  });
+      final badId = await backupWith({
+        'app': 'absher',
+        'version': 1,
+        'documents': [
+          {
+            'record': {'id': '../evil', 'type': 'passport', 'fullName': 'X'},
+          },
+        ],
+      });
+      await expectLater(
+        repo.importBackup(badId, 'secret123'),
+        throwsA(isA<FormatException>()),
+      );
+      expect(repo.documents.length, 1);
+
+      // Settings are exported and returned on import.
+      final backup = await repo.exportBackup(
+        'secret123',
+        settings: {'locale': 'en'},
+      );
+      final restored = await repo.importBackup(backup, 'secret123');
+      expect(restored['locale'], 'en');
+      expect(repo.documents.single.fullName, 'Keep');
+      await repo.close();
+    },
+  );
 }

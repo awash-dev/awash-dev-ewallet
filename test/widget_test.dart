@@ -357,10 +357,7 @@ void main() {
 
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
     await tester.pumpAndSettle();
-    expect(
-      _brightnessAt(tester, find.byType(Scaffold).first),
-      Brightness.dark,
-    );
+    expect(_brightnessAt(tester, find.byType(Scaffold).first), Brightness.dark);
     expect(find.text('الوصول السريع'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
@@ -401,10 +398,7 @@ void main() {
           : Brightness.dark;
 
       // Home with document cards.
-      expect(
-        _brightnessAt(tester, find.byType(Scaffold).first),
-        expected,
-      );
+      expect(_brightnessAt(tester, find.byType(Scaffold).first), expected);
       expect(find.byType(DocumentCard), findsNWidgets(2));
       expect(tester.takeException(), isNull);
 
@@ -446,7 +440,12 @@ void main() {
       await tester.pumpAndSettle();
 
       // Profile tab.
-      await tester.tap(find.descendant(of: find.byType(WalletBottomNav), matching: find.text('ملفي')));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(WalletBottomNav),
+          matching: find.text('ملفي'),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.text('معلوماتي الشخصية'), findsOneWidget);
       expect(_brightnessAt(tester, find.text('معلوماتي الشخصية')), expected);

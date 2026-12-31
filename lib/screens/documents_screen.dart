@@ -58,7 +58,9 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
         bottom: false,
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: AppMetrics.maxContentWidth),
+            constraints: const BoxConstraints(
+              maxWidth: AppMetrics.maxContentWidth,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -98,52 +100,52 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                                 ),
                         )
                       : useGrid
-                          ? GridView.builder(
-                              padding: EdgeInsets.fromLTRB(
-                                AppMetrics.pageMargin,
-                                AppMetrics.gutterSm,
-                                AppMetrics.pageMargin,
-                                MediaQuery.paddingOf(context).bottom + 100,
-                              ),
-                              gridDelegate:
-                                  const SliverGridDelegateWithFixedCrossAxisCount(
+                      ? GridView.builder(
+                          padding: EdgeInsets.fromLTRB(
+                            AppMetrics.pageMargin,
+                            AppMetrics.gutterSm,
+                            AppMetrics.pageMargin,
+                            MediaQuery.paddingOf(context).bottom + 100,
+                          ),
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
                                 crossAxisCount: 2,
                                 mainAxisSpacing: AppMetrics.gutterMd,
                                 crossAxisSpacing: AppMetrics.gutterMd,
                                 childAspectRatio: 1.6,
                               ),
-                              itemCount: results.length,
-                              itemBuilder: (context, index) {
-                                final doc = results[index];
-                                return WalletCard(
-                                  record: doc,
-                                  onTap: () => _openCard(doc),
-                                  onLongPress: () => _openDetails(doc),
-                                  width: double.infinity,
-                                );
-                              },
-                            )
-                          : ListView.separated(
-                              padding: EdgeInsets.fromLTRB(
-                                AppMetrics.pageMargin,
-                                AppMetrics.gutterSm,
-                                AppMetrics.pageMargin,
-                                MediaQuery.paddingOf(context).bottom + 100,
-                              ),
-                              itemCount: results.length,
-                              separatorBuilder: (_, _) =>
-                                  const SizedBox(height: AppMetrics.gutterMd),
-                              itemBuilder: (context, index) {
-                                final doc = results[index];
-                                return WalletCard(
-                                  record: doc,
-                                  onTap: () => _openCard(doc),
-                                  onLongPress: () => _openDetails(doc),
-                                  width: double.infinity,
-                                  aspectRatio: 2.0,
-                                );
-                              },
-                            ),
+                          itemCount: results.length,
+                          itemBuilder: (context, index) {
+                            final doc = results[index];
+                            return WalletCard(
+                              record: doc,
+                              onTap: () => _openCard(doc),
+                              onLongPress: () => _openDetails(doc),
+                              width: double.infinity,
+                            );
+                          },
+                        )
+                      : ListView.separated(
+                          padding: EdgeInsets.fromLTRB(
+                            AppMetrics.pageMargin,
+                            AppMetrics.gutterSm,
+                            AppMetrics.pageMargin,
+                            MediaQuery.paddingOf(context).bottom + 100,
+                          ),
+                          itemCount: results.length,
+                          separatorBuilder: (_, _) =>
+                              const SizedBox(height: AppMetrics.gutterMd),
+                          itemBuilder: (context, index) {
+                            final doc = results[index];
+                            return WalletCard(
+                              record: doc,
+                              onTap: () => _openCard(doc),
+                              onLongPress: () => _openDetails(doc),
+                              width: double.infinity,
+                              aspectRatio: 2.0,
+                            );
+                          },
+                        ),
                 ),
               ],
             ),

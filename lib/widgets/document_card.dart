@@ -135,10 +135,7 @@ class WalletVisualCard extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            style.background,
-            style.gradientEnd,
-          ],
+          colors: [style.background, style.gradientEnd],
         ),
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
@@ -176,7 +173,11 @@ class WalletVisualCard extends StatelessWidget {
                           color: Colors.white.withValues(alpha: 0.18),
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: Icon(style.icon, size: 18, color: style.foreground),
+                        child: Icon(
+                          style.icon,
+                          size: 18,
+                          color: style.foreground,
+                        ),
                       ),
                       const SizedBox(width: 8),
                       Expanded(

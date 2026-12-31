@@ -23,7 +23,6 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   bool _walletVisible = false;
 
-
   @override
   void dispose() {
     super.dispose();
@@ -92,7 +91,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
         bottom: false,
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: AppMetrics.maxContentWidth),
+            constraints: const BoxConstraints(
+              maxWidth: AppMetrics.maxContentWidth,
+            ),
             child: SingleChildScrollView(
               padding: EdgeInsets.fromLTRB(
                 AppMetrics.pageMargin,
@@ -276,7 +277,10 @@ class _StatsRow extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: _StatCard(label: AppStrings.of(context).allDocuments, value: '$total'),
+          child: _StatCard(
+            label: AppStrings.of(context).allDocuments,
+            value: '$total',
+          ),
         ),
         const SizedBox(width: AppMetrics.gutterSm),
         Expanded(
@@ -305,9 +309,15 @@ class _StatCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(value, style: AppText.headlineMedium.copyWith(color: c.onSurface)),
+          Text(
+            value,
+            style: AppText.headlineMedium.copyWith(color: c.onSurface),
+          ),
           const SizedBox(height: 2),
-          Text(label, style: AppText.labelSmall.copyWith(color: c.onSurfaceVariant)),
+          Text(
+            label,
+            style: AppText.labelSmall.copyWith(color: c.onSurfaceVariant),
+          ),
         ],
       ),
     );

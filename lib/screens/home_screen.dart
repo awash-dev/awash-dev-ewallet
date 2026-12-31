@@ -106,7 +106,9 @@ class _HomeScreenState extends State<HomeScreen> {
         bottom: false,
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: AppMetrics.maxContentWidth),
+            constraints: const BoxConstraints(
+              maxWidth: AppMetrics.maxContentWidth,
+            ),
             child: Column(
               children: [
                 _AppBar(
@@ -178,7 +180,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         const SizedBox(height: AppMetrics.gutterLg),
                         Text(
                           s.quickAccess,
-                          style: AppText.headlineSmall.copyWith(color: c.onSurface),
+                          style: AppText.headlineSmall.copyWith(
+                            color: c.onSurface,
+                          ),
                         ),
                         const SizedBox(height: AppMetrics.gutterSm),
                         _ActionTiles(
@@ -241,8 +245,11 @@ class _AppBar extends StatelessWidget {
               color: c.primary,
               borderRadius: BorderRadius.circular(AppMetrics.radiusSm),
             ),
-            child: const Icon(Icons.account_balance_wallet,
-                size: 18, color: Colors.white),
+            child: const Icon(
+              Icons.account_balance_wallet,
+              size: 18,
+              color: Colors.white,
+            ),
           ),
           const SizedBox(width: AppMetrics.gutterSm),
           Expanded(
@@ -251,9 +258,17 @@ class _AppBar extends StatelessWidget {
               style: AppText.headlineSmall.copyWith(color: c.onSurface),
             ),
           ),
-          _IconAction(icon: Icons.search, tooltip: s.isRtl ? 'بحث' : 'Search', onTap: onSearch),
+          _IconAction(
+            icon: Icons.search,
+            tooltip: s.isRtl ? 'بحث' : 'Search',
+            onTap: onSearch,
+          ),
           _IconAction(icon: Icons.add, tooltip: s.addDocument, onTap: onAdd),
-          _IconAction(icon: Icons.settings, tooltip: s.settings, onTap: onSettings),
+          _IconAction(
+            icon: Icons.settings,
+            tooltip: s.settings,
+            onTap: onSettings,
+          ),
           _IconAction(
             icon: Icons.notifications_none,
             tooltip: s.notificationsLabel,
@@ -365,7 +380,9 @@ class _ProfileSummaryCard extends StatelessWidget {
                           iconSize: 18,
                           onPressed: onToggleWallet,
                           icon: Icon(
-                            walletVisible ? Icons.visibility_off : Icons.visibility,
+                            walletVisible
+                                ? Icons.visibility_off
+                                : Icons.visibility,
                             color: c.onSurfaceVariant,
                           ),
                         ),
@@ -534,9 +551,7 @@ class _SearchSheetState extends State<_SearchSheet> {
     final s = AppStrings.of(context);
     final c = WalletColors.of(context);
     return Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.viewInsetsOf(context).bottom,
-      ),
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: Container(
         height: MediaQuery.sizeOf(context).height * 0.7,
         decoration: BoxDecoration(
