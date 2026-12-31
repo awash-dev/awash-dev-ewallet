@@ -75,12 +75,11 @@ flutter:
 
   # App images.
   assets:
-    - assets/images/logo.jpg
-    - assets/images/palm.jpg
+    - assets/images/logo.png
     - assets/images/palm.png
     - assets/images/card_blue.png
     - assets/images/card_yellow.png
-    - assets/images/splash.jpg
+    - assets/images/splash.png
     - assets/images/icon_foreground.png
 
   # App fonts.
@@ -135,7 +134,7 @@ flutter:
 # App launcher icon (logo.jpg).
 # Run: dart run flutter_launcher_icons
 flutter_launcher_icons:
-  image_path: "assets/images/logo.jpg"
+  image_path: "assets/images/logo.png"
   android: true
   ios: true
   remove_alpha_ios: true
@@ -143,7 +142,7 @@ flutter_launcher_icons:
   adaptive_icon_foreground: "assets/images/icon_foreground.png"
   web:
     generate: true
-    image_path: "assets/images/logo.jpg"
+    image_path: "assets/images/logo.png"
     background_color: "#FFFFFF"
     theme_color: "#16B95A"
 
@@ -151,7 +150,7 @@ flutter_launcher_icons:
 # Run: dart run flutter_native_splash:create
 flutter_native_splash:
   color: "#F9F9F9"
-  image: assets/images/splash.jpg
+  image: assets/images/splash.png
   fullscreen: true
   android: true
   ios: true

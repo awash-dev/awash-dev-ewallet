@@ -15,7 +15,7 @@ Targets: Android and Web (Microsoft Edge). No backend, cloud database or externa
 ## Screens
 
 ### Splash (`lib/screens/splash_screen.dart` + native splash)
-- In-app splash lasts about 2 seconds. Light theme uses `assets/images/splash.jpg`; dark theme uses the transparent foreground icon and `Awash Dev eWallet` title on the themed surface.
+- In-app splash lasts about 2 seconds. Light theme uses `assets/images/splash.png`; dark theme uses the transparent foreground icon and `Awash Dev eWallet` title on the themed surface.
 - Native splash configured in `pubspec.yaml` (`flutter_native_splash`) with light `#F9F9F9` and dark `#101418` backgrounds; `assets/images/icon_foreground.png` is the dark image and Android 12 uses dark variants.
 - After the splash, biometric unlock is prompted when the lock is enabled; otherwise the shell opens.
 
@@ -103,7 +103,7 @@ Targets: Android and Web (Microsoft Edge). No backend, cloud database or externa
 
 - App name: `Awash Dev eWallet` on Android, iOS, web, Windows and Linux.
 - Debug banner: off.
-- Launcher icons: generated from `assets/images/logo.jpg` (Android standard + adaptive, iOS, web). Adaptive foreground: `assets/images/icon_foreground.png`.
+- Launcher icons: generated from `assets/images/logo.png` (Android standard + adaptive, iOS, web). Adaptive foreground: `assets/images/icon_foreground.png`.
 - Fonts in `assets/fonts/`: Cairo, IBM Plex Sans Arabic, Source Code Pro.
 - Android manifest (`android/app/src/main/AndroidManifest.xml`): notification permission, `RECEIVE_BOOT_COMPLETED`, and `flutter_local_notifications` scheduled notification receivers/boot receiver so daily reminders survive reboot.
 - Android build: `compileSdk = 37`, core library desugaring enabled with `desugar_jdk_libs:2.1.4` (required by `flutter_local_notifications`).

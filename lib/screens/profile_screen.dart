@@ -206,7 +206,7 @@ class _ProfileCard extends StatelessWidget {
                   repository: repo,
                   imageKey: repo.profilePhotoKey,
                   placeholder: Image.asset(
-                    'assets/images/logo.jpg',
+                    'assets/images/logo.png',
                     fit: BoxFit.cover,
                   ),
                 ),

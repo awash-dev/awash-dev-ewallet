@@ -33,7 +33,7 @@ class SplashScreen extends StatelessWidget {
                     ),
                   ],
                 )
-              : Image.asset('assets/images/splash.jpg', fit: BoxFit.contain),
+              : Image.asset('assets/images/splash.png', fit: BoxFit.contain),
         ),
       ),
     );
