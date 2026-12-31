@@ -11,12 +11,21 @@ on:
         required: true
         type: string
 
+permissions:
+  contents: read
+
 jobs:
   quality:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -45,6 +54,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -62,53 +77,187 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
+          missing=""
+          [ -z "$ANDROID_KEYSTORE_BASE64" ] && missing="$missing ANDROID_KEYSTORE_BASE64"
+          [ -z "$ANDROID_KEYSTORE_PASSWORD" ] && missing="$missing ANDROID_KEYSTORE_PASSWORD"
+          [ -z "$ANDROID_KEY_ALIAS" ] && missing="$missing ANDROID_KEY_ALIAS"
+          [ -z "$ANDROID_KEY_PASSWORD" ] && missing="$missing ANDROID_KEY_PASSWORD"
+
+          if [ -n "$missing" ]; then
+            echo "::warning::Missing Android signing secrets:$missing"
+            echo "::warning::Building a testing/debug APK. This is not a production-signed APK."
+            flutter build apk --debug
+            apk_path="build/app/outputs/flutter-apk/app-debug.apk"
+          else
             echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/keystore.jks
             flutter build apk --release
-          else
-            flutter build apk --debug
+            apk_path="build/app/outputs/flutter-apk/app-release.apk"
           fi
 
-      - name: Rename APK
-        run: |
-          VERSION="${GITHUB_REF_NAME#v}"
-          if [ -z "$VERSION" ] || [ "$VERSION" = "$GITHUB_REF_NAME" ]; then
-            VERSION="${{ github.event.inputs.version }}"
-          fi
-          if [ -f build/app/outputs/flutter-apk/app-release.apk ]; then
-            mv build/app/outputs/flutter-apk/app-release.apk "Awash-Dev-eWallet-v${VERSION}-android.apk"
-          else
-            mv build/app/outputs/flutter-apk/app-debug.apk "Awash-Dev-eWallet-v${VERSION}-android.apk"
-          fi
+          test -s "$apk_path"
+          mv "$apk_path" awash-dev-ewallet-android.apk
 
       - name: Generate SHA-256
-        run: |
-          VERSION="${GITHUB_REF_NAME#v}"
-          if [ -z "$VERSION" ] || [ "$VERSION" = "$GITHUB_REF_NAME" ]; then
-            VERSION="${{ github.event.inputs.version }}"
-          fi
-          sha256sum "Awash-Dev-eWallet-v${VERSION}-android.apk" > "Awash-Dev-eWallet-v${VERSION}-android.apk.sha256"
+        run: sha256sum awash-dev-ewallet-android.apk > awash-dev-ewallet-android.apk.sha256
+
+      - name: Verify APK
+        run: test -s awash-dev-ewallet-android.apk
 
       - name: Upload Android artifact
         uses: actions/upload-artifact@v4
         with:
-          name: android-apk
+          name: awash-dev-ewallet-android
           path: |
-            Awash-Dev-eWallet-*-android.apk
-            *.sha256
+            awash-dev-ewallet-android.apk
+            awash-dev-ewallet-android.apk.sha256
+
+  build-ios:
+    name: Build iOS IPA
+    runs-on: macos-latest
+    needs: quality
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.4'
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Install CocoaPods dependencies
+        run: |
+          if [ -f ios/Podfile ]; then
+            cd ios
+            pod install --repo-update
+          fi
+
+      - name: Verify iOS signing secrets
+        env:
+          IOS_CERTIFICATE_BASE64: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
+          IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          IOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+          IOS_KEYCHAIN_PASSWORD: ${{ secrets.IOS_KEYCHAIN_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          missing=""
+          [ -z "$IOS_CERTIFICATE_BASE64" ] && missing="$missing IOS_CERTIFICATE_BASE64"
+          [ -z "$IOS_CERTIFICATE_PASSWORD" ] && missing="$missing IOS_CERTIFICATE_PASSWORD"
+          [ -z "$IOS_PROVISIONING_PROFILE_BASE64" ] && missing="$missing IOS_PROVISIONING_PROFILE_BASE64"
+          [ -z "$IOS_KEYCHAIN_PASSWORD" ] && missing="$missing IOS_KEYCHAIN_PASSWORD"
+          [ -z "$APPLE_TEAM_ID" ] && missing="$missing APPLE_TEAM_ID"
+
+          if [ -n "$missing" ]; then
+            echo "::error::Missing iOS signing secrets:$missing"
+            echo "::error::A signed IPA cannot be produced without these secrets."
+            exit 1
+          fi
+
+      - name: Create keychain
+        env:
+          IOS_KEYCHAIN_PASSWORD: ${{ secrets.IOS_KEYCHAIN_PASSWORD }}
+        run: |
+          security create-keychain -p "$IOS_KEYCHAIN_PASSWORD" build.keychain
+          security default-keychain -s build.keychain
+          security unlock-keychain -p "$IOS_KEYCHAIN_PASSWORD" build.keychain
+          security set-keychain-settings -lut 21600 build.keychain
+
+      - name: Import signing certificate
+        env:
+          IOS_CERTIFICATE_BASE64: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
+          IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          IOS_KEYCHAIN_PASSWORD: ${{ secrets.IOS_KEYCHAIN_PASSWORD }}
+        run: |
+          echo "$IOS_CERTIFICATE_BASE64" | base64 --decode > certificate.p12
+          security import certificate.p12 -k build.keychain -P "$IOS_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$IOS_KEYCHAIN_PASSWORD" build.keychain
+
+      - name: Install provisioning profile
+        env:
+          IOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+        run: |
+          mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
+          echo "$IOS_PROVISIONING_PROFILE_BASE64" | base64 --decode > ~/Library/MobileDevice/Provisioning\ Profiles/profile.mobileprovision
+
+      - name: Create ExportOptions.plist
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          cat > ExportOptions.plist <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key>
+            <string>ad-hoc</string>
+            <key>teamID</key>
+            <string>__TEAM_ID__</string>
+            <key>signingStyle</key>
+            <string>manual</string>
+            <key>stripSwiftSymbols</key>
+            <true/>
+          </dict>
+          </plist>
+          PLIST
+          sed -i '' "s/__TEAM_ID__/$APPLE_TEAM_ID/" ExportOptions.plist
+
+      - name: Build IPA
+        run: flutter build ipa --release --export-options-plist=ExportOptions.plist
+
+      - name: Rename IPA
+        run: |
+          ipa_path="$(find build/ios/ipa -name '*.ipa' | head -n 1)"
+          test -s "$ipa_path"
+          mv "$ipa_path" awash-dev-ewallet-ios.ipa
+
+      - name: Generate SHA-256
+        run: sha256sum awash-dev-ewallet-ios.ipa > awash-dev-ewallet-ios.ipa.sha256
+
+      - name: Verify IPA
+        run: test -s awash-dev-ewallet-ios.ipa
+
+      - name: Remove temporary signing materials
+        if: always()
+        run: |
+          rm -f certificate.p12 ExportOptions.plist
+          rm -rf ~/Library/MobileDevice/Provisioning\ Profiles
+          security delete-keychain build.keychain || true
+
+      - name: Upload iOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: awash-dev-ewallet-ios
+          path: |
+            awash-dev-ewallet-ios.ipa
+            awash-dev-ewallet-ios.ipa.sha256
 
   release:
     name: Publish GitHub Release
     runs-on: ubuntu-latest
-    needs: build-android
+    needs: [build-android, build-ios]
     permissions:
       contents: write
     steps:
       - name: Download Android artifact
         uses: actions/download-artifact@v4
         with:
-          name: android-apk
+          name: awash-dev-ewallet-android
           path: release
+
+      - name: Download iOS artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: awash-dev-ewallet-ios
+          path: release
+
+      - name: Verify required artifacts
+        run: |
+          test -s release/awash-dev-ewallet-android.apk
+          test -s release/awash-dev-ewallet-ios.ipa
 
       - name: Determine version
         id: version
@@ -123,7 +272,16 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.version.outputs.version }}
-          name: Awash Dev eWallet v${{ steps.version.outputs.version }}
-          generate_release_notes: true
+          name: Awash Dev eWallet ${{ steps.version.outputs.version }}
+          body: |
+            Release of Awash Dev eWallet.
+
+            Android APK installation:
+            Download the APK and install it on an Android device. Allow installation from unknown sources if required.
+
+            iOS installation:
+            The IPA requires a device registered in the Apple provisioning profile and valid signing.
+
+            Version: ${{ steps.version.outputs.version }}
           files: |
             release/*
