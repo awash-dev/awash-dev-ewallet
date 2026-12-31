@@ -13,7 +13,7 @@ class AppSettings extends ChangeNotifier {
   static const _prefBiometric = 'settings_biometric';
   static const _prefThemeMode = 'settings_theme_mode';
 
-  Locale _locale = const Locale('ar');
+  Locale _locale = const Locale('en');
   bool _notifications = true;
   // Phone lock is on by default. The user can turn it off in settings.
   bool _biometric = true;
@@ -46,8 +46,8 @@ class AppSettings extends ChangeNotifier {
   Future<void> load() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final lang = prefs.getString(_prefLocale) ?? 'ar';
-      _locale = Locale(lang == 'en' ? 'en' : 'ar');
+      final lang = prefs.getString(_prefLocale) ?? 'en';
+      _locale = Locale(lang == 'ar' ? 'ar' : 'en');
       _notifications = prefs.getBool(_prefNotifications) ?? true;
       _biometric = prefs.getBool(_prefBiometric) ?? true;
       final themeIndex = prefs.getInt(_prefThemeMode) ?? 0;

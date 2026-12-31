@@ -22,8 +22,11 @@ Future<DocumentRepository> _pumpApp(
   AppSettings? settings,
   ThemeMode? themeMode,
   List<DocumentRecord> documents = const [],
+  Map<String, Object>? initialPrefs,
 }) async {
-  SharedPreferences.setMockInitialValues({});
+  SharedPreferences.setMockInitialValues(
+    initialPrefs ?? const {'settings_locale': 'ar'},
+  );
   final appSettings = settings ?? AppSettings();
   await appSettings.load();
   if (themeMode != null) {
