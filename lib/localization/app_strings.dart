@@ -7,6 +7,7 @@ class AppStrings {
   const AppStrings({
     required this.isRtl,
     required this.appTitle,
+    required this.appShortTitle,
     required this.appName,
     required this.settings,
     required this.notificationsLabel,
@@ -40,6 +41,7 @@ class AppStrings {
     required this.tabProfile,
     required this.tabCards,
     required this.tabTravel,
+    required this.tabScan,
     required this.tabNotifications,
     required this.close,
     required this.language,
@@ -125,6 +127,7 @@ class AppStrings {
     required this.camera,
     required this.gallery,
     required this.scanCard,
+    required this.scanDesc,
     required this.expiringSoonLabel,
     required this.searchHint,
     required this.allLabel,
@@ -142,10 +145,12 @@ class AppStrings {
     required this.hideWalletId,
     required this.developerTitle,
     required this.developerDesc,
+    required this.contactUs,
   });
 
   final bool isRtl;
   final String appTitle;
+  final String appShortTitle;
   final String appName;
   final String settings;
   final String notificationsLabel;
@@ -179,6 +184,7 @@ class AppStrings {
   final String tabProfile;
   final String tabCards;
   final String tabTravel;
+  final String tabScan;
   final String tabNotifications;
   final String close;
   final String language;
@@ -264,6 +270,7 @@ class AppStrings {
   final String camera;
   final String gallery;
   final String scanCard;
+  final String scanDesc;
   final String expiringSoonLabel;
   final String searchHint;
   final String allLabel;
@@ -281,6 +288,7 @@ class AppStrings {
   final String hideWalletId;
   final String developerTitle;
   final String developerDesc;
+  final String contactUs;
 
   /// Returns the strings for the active app language.
   static AppStrings of(BuildContext context) {
@@ -339,6 +347,7 @@ class AppStrings {
   static const ar = AppStrings(
     isRtl: true,
     appTitle: 'Awash Dev eWallet',
+    appShortTitle: 'Awash Dev',
     appName: 'Awash Dev eWallet',
     settings: 'الإعدادات',
     notificationsLabel: 'الإشعارات',
@@ -372,6 +381,7 @@ class AppStrings {
     tabProfile: 'ملفي',
     tabCards: 'البطاقات',
     tabTravel: 'السفر',
+    tabScan: 'مسح',
     tabNotifications: 'الإشعارات',
     close: 'إغلاق',
     language: 'اللغة',
@@ -433,6 +443,7 @@ class AppStrings {
     camera: 'الكاميرا',
     gallery: 'معرض الصور',
     scanCard: 'مسح بطاقة',
+    scanDesc: 'التقط صورة لبطاقتك لحفظها في المحفظة.',
     expiringSoonLabel: 'قريبة الانتهاء',
     searchHint: 'بحث',
     allLabel: 'الكل',
@@ -448,8 +459,9 @@ class AppStrings {
     toggleView: 'تغيير طريقة العرض',
     showWalletId: 'إظهار الرقم',
     hideWalletId: 'إخفاء الرقم',
-    developerTitle: 'المطور',
+    developerTitle: 'المطور: Mohammed Hussen Mohammed',
     developerDesc: 'Awash Dev Solution PLC\nلإنشاء تطبيق مشابه أو متقدم، اتصل على 0987025788 أو زر portfolios.pro.et',
+    contactUs: 'تواصل معنا',
     expiredSection: 'منتهية',
     soonSection: 'قريبة الانتهاء (تنبيه مسبق)',
     noNotificationsTitle: 'لا توجد تنبيهات',
@@ -482,6 +494,7 @@ class AppStrings {
   static const en = AppStrings(
     isRtl: false,
     appTitle: 'Awash Dev eWallet',
+    appShortTitle: 'Awash Dev',
     appName: 'Awash Dev eWallet',
     settings: 'Settings',
     notificationsLabel: 'Notifications',
@@ -515,6 +528,7 @@ class AppStrings {
     tabProfile: 'Profile',
     tabCards: 'Cards',
     tabTravel: 'Travel',
+    tabScan: 'Scan',
     tabNotifications: 'Alerts',
     close: 'Close',
     language: 'Language',
@@ -576,6 +590,7 @@ class AppStrings {
     camera: 'Camera',
     gallery: 'Gallery',
     scanCard: 'Scan card',
+    scanDesc: 'Take a photo of your card to save it in the wallet.',
     expiringSoonLabel: 'Expiring soon',
     searchHint: 'Search',
     allLabel: 'All',
@@ -591,8 +606,9 @@ class AppStrings {
     toggleView: 'Change view',
     showWalletId: 'Show ID',
     hideWalletId: 'Hide ID',
-    developerTitle: 'Developer',
+    developerTitle: 'Developer: Mohammed Hussen Mohammed',
     developerDesc: 'Awash Dev Solution PLC\nTo create a similar or advanced app, call 0987025788 or visit portfolios.pro.et',
+    contactUs: 'Contact us',
     expiredSection: 'Expired',
     soonSection: 'Expiring soon (pre-notification)',
     noNotificationsTitle: 'No notifications',

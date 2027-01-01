@@ -140,7 +140,7 @@ class _RootGate extends StatefulWidget {
 /// while it runs in the background, so returning to it does not ask again.
 /// A fresh start (open after the app was closed) asks again.
 class _RootGateState extends State<_RootGate> {
-  static const _splashDuration = Duration(seconds: 2);
+  static const _splashDuration = Duration(seconds: 5);
 
   late bool _splashDone = !widget.showSplash;
   bool _unlocked = false;

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../localization/app_strings.dart';
 import '../theme/app_theme.dart';
+import '../widgets/wallet_page_route.dart';
 
 /// One image shown inside the full-screen viewer.
 class ViewerImage {
@@ -23,7 +24,7 @@ Future<void> showImageViewer(
   if (images.isEmpty) return Future<void>.value();
   final start = initialIndex.clamp(0, images.length - 1);
   return Navigator.of(context).push<void>(
-    MaterialPageRoute<void>(
+    WalletPageRoute<void>(
       fullscreenDialog: true,
       builder: (_) => _ImageViewerPage(images: images, initialIndex: start),
     ),

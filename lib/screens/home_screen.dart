@@ -7,6 +7,7 @@ import '../localization/app_strings.dart';
 import '../models/document.dart';
 import '../state/repository_scope.dart';
 import '../theme/app_theme.dart';
+import '../widgets/wallet_page_route.dart';
 import '../widgets/document_actions.dart';
 import '../widgets/document_card.dart';
 import '../widgets/image_picker_sheet.dart';
@@ -22,7 +23,6 @@ class HomeScreen extends StatefulWidget {
     super.key,
     required this.onOpenProfile,
     required this.onOpenCards,
-    required this.onOpenTravel,
     required this.onOpenNotifications,
     required this.onOpenExpiring,
     required this.onOpenExpired,
@@ -30,7 +30,6 @@ class HomeScreen extends StatefulWidget {
 
   final VoidCallback onOpenProfile;
   final VoidCallback onOpenCards;
-  final VoidCallback onOpenTravel;
   final VoidCallback onOpenNotifications;
   final VoidCallback onOpenExpiring;
   final VoidCallback onOpenExpired;
@@ -79,7 +78,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _openEditor() {
     return Navigator.of(context).push<bool>(
-      MaterialPageRoute<bool>(builder: (_) => const DocumentEditorScreen()),
+      WalletPageRoute<bool>(builder: (_) => const DocumentEditorScreen()),
     );
   }
 
@@ -95,7 +94,7 @@ class _HomeScreenState extends State<HomeScreen> {
       final bytes = await picked.readAsBytes();
       if (!mounted) return;
       await Navigator.of(context).push<bool>(
-        MaterialPageRoute<bool>(
+        WalletPageRoute<bool>(
           builder: (_) => DocumentEditorScreen(initialFrontBytes: bytes),
         ),
       );
@@ -210,7 +209,6 @@ class _HomeScreenState extends State<HomeScreen> {
                         const SizedBox(height: AppMetrics.gutterSm),
                         _QuickAccessGrid(
                           onOpenCards: widget.onOpenCards,
-                          onOpenTravel: widget.onOpenTravel,
                           onOpenReminders: widget.onOpenNotifications,
                           onOpenProfile: widget.onOpenProfile,
                           onScan: _scanCard,
@@ -260,27 +258,19 @@ class _HomeAppBar extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [c.primary, c.primaryContainer],
-              ),
-              borderRadius: BorderRadius.circular(AppMetrics.radiusMd),
-            ),
-            child: Icon(
-              Icons.account_balance_wallet_rounded,
-              size: 20,
-              color: c.onPrimary,
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppMetrics.radiusMd),
+            child: Image.asset(
+              'assets/images/logo.png',
+              width: 36,
+              height: 36,
+              fit: BoxFit.cover,
             ),
           ),
           const SizedBox(width: AppMetrics.gutterSm),
           Expanded(
             child: Text(
-              s.appTitle,
+              s.appShortTitle,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: AppText.headlineSmall.copyWith(color: c.onSurface),
@@ -354,7 +344,7 @@ class _ProfileSummaryCard extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [c.primary, c.primaryContainer],
+          colors: [c.primary, Color.lerp(c.primary, Colors.white, 0.28)!],
         ),
         borderRadius: BorderRadius.circular(AppMetrics.radiusXl),
         boxShadow: [
@@ -707,7 +697,6 @@ class _PrimaryPill extends StatelessWidget {
 class _QuickAccessGrid extends StatelessWidget {
   const _QuickAccessGrid({
     required this.onOpenCards,
-    required this.onOpenTravel,
     required this.onOpenReminders,
     required this.onOpenProfile,
     required this.onScan,
@@ -715,7 +704,6 @@ class _QuickAccessGrid extends StatelessWidget {
   });
 
   final VoidCallback onOpenCards;
-  final VoidCallback onOpenTravel;
   final VoidCallback onOpenReminders;
   final VoidCallback onOpenProfile;
   final VoidCallback onScan;
@@ -727,7 +715,6 @@ class _QuickAccessGrid extends StatelessWidget {
     final c = WalletColors.of(context);
     final tiles = [
       (Icons.credit_card_rounded, s.tabCards, c.primary, onOpenCards),
-      (Icons.flight_rounded, s.tabTravel, c.primary, onOpenTravel),
       (
         Icons.notifications_active_outlined,
         s.notificationsTitle,
@@ -880,7 +867,7 @@ class _SearchSheetState extends State<_SearchSheet> {
                             final navigator = Navigator.of(context);
                             navigator.pop();
                             navigator.push<bool>(
-                              MaterialPageRoute<bool>(
+                              WalletPageRoute<bool>(
                                 builder: (_) =>
                                     DocumentEditorScreen(initial: doc),
                               ),

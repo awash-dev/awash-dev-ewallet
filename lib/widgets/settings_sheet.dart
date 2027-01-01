@@ -20,8 +20,9 @@ Future<void> showSettingsSheet(BuildContext context) {
   );
 }
 
-class _SettingsSheet extends StatelessWidget {
-  const _SettingsSheet();
+/// Settings content shared by the settings sheet and the Profile screen.
+class SettingsPanel extends StatelessWidget {
+  const SettingsPanel({super.key});
 
   Future<void> _toggleBiometric(
     BuildContext context,
@@ -68,6 +69,93 @@ class _SettingsSheet extends StatelessWidget {
     final isRtl = settings.isRtl;
     final c = WalletColors.of(context);
 
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _SectionLabel(text: s.language),
+        const SizedBox(height: AppMetrics.gutterSm),
+        Row(
+          children: [
+            Expanded(
+              child: _LanguageOption(
+                label: s.arabicLabel,
+                selected: isRtl,
+                onTap: () => settings.setLocale(const Locale('ar')),
+              ),
+            ),
+            const SizedBox(width: AppMetrics.gutterMd),
+            Expanded(
+              child: _LanguageOption(
+                label: s.englishLabel,
+                selected: !isRtl,
+                onTap: () => settings.setLocale(const Locale('en')),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppMetrics.gutterXl),
+        _SectionLabel(text: s.notificationsTitle),
+        const SizedBox(height: AppMetrics.gutterSm),
+        _SwitchRow(
+          icon: Icons.notifications_none,
+          color: c.primary,
+          title: s.notificationsTitle,
+          subtitle: s.notificationsSubtitle,
+          value: settings.notifications,
+          onChanged: (v) => _toggleNotifications(context, settings, v),
+        ),
+        const SizedBox(height: AppMetrics.gutterSm),
+        _SwitchRow(
+          icon: Icons.fingerprint,
+          color: c.secondary,
+          title: s.biometricLock,
+          subtitle: settings.biometricSupported
+              ? s.biometricLockSubtitle
+              : s.biometricUnavailable,
+          value: settings.biometric,
+          onChanged: (v) => _toggleBiometric(context, settings, v),
+        ),
+        const SizedBox(height: AppMetrics.gutterXl),
+        _SectionLabel(text: s.backup),
+        const SizedBox(height: AppMetrics.gutterSm),
+        Row(
+          children: [
+            Expanded(
+              child: _ActionTile(
+                icon: Icons.upload_file,
+                label: s.exportBackup,
+                onTap: () => exportBackupFlow(context),
+              ),
+            ),
+            const SizedBox(width: AppMetrics.gutterMd),
+            Expanded(
+              child: _ActionTile(
+                icon: Icons.download_for_offline_outlined,
+                label: s.importBackup,
+                onTap: () => importBackupFlow(context),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppMetrics.gutterXs),
+        Text(
+          s.backupNote,
+          style: AppText.labelSmall.copyWith(color: c.onSurfaceVariant),
+        ),
+      ],
+    );
+  }
+}
+
+class _SettingsSheet extends StatelessWidget {
+  const _SettingsSheet();
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    final c = WalletColors.of(context);
+
     return Align(
       alignment: Alignment.bottomCenter,
       heightFactor: 1,
@@ -98,89 +186,10 @@ class _SettingsSheet extends StatelessWidget {
                 const SizedBox(height: AppMetrics.gutterXs),
                 Flexible(
                   child: SingleChildScrollView(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _SectionLabel(text: s.language),
-                        const SizedBox(height: AppMetrics.gutterSm),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _LanguageOption(
-                                label: s.arabicLabel,
-                                selected: isRtl,
-                                onTap: () =>
-                                    settings.setLocale(const Locale('ar')),
-                              ),
-                            ),
-                            const SizedBox(width: AppMetrics.gutterMd),
-                            Expanded(
-                              child: _LanguageOption(
-                                label: s.englishLabel,
-                                selected: !isRtl,
-                                onTap: () =>
-                                    settings.setLocale(const Locale('en')),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: AppMetrics.gutterXl),
-                        _SectionLabel(text: s.notificationsTitle),
-                        const SizedBox(height: AppMetrics.gutterSm),
-                        _SwitchRow(
-                          icon: Icons.notifications_none,
-                          color: c.primary,
-                          title: s.notificationsTitle,
-                          subtitle: s.notificationsSubtitle,
-                          value: settings.notifications,
-                          onChanged: (v) =>
-                              _toggleNotifications(context, settings, v),
-                        ),
-                        const SizedBox(height: AppMetrics.gutterSm),
-                        _SwitchRow(
-                          icon: Icons.fingerprint,
-                          color: c.secondary,
-                          title: s.biometricLock,
-                          subtitle: settings.biometricSupported
-                              ? s.biometricLockSubtitle
-                              : s.biometricUnavailable,
-                          value: settings.biometric,
-                          onChanged: (v) =>
-                              _toggleBiometric(context, settings, v),
-                        ),
-                        const SizedBox(height: AppMetrics.gutterXl),
-                        _SectionLabel(text: s.backup),
-                        const SizedBox(height: AppMetrics.gutterSm),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _ActionTile(
-                                icon: Icons.upload_file,
-                                label: s.exportBackup,
-                                onTap: () => exportBackupFlow(context),
-                              ),
-                            ),
-                            const SizedBox(width: AppMetrics.gutterMd),
-                            Expanded(
-                              child: _ActionTile(
-                                icon: Icons.download_for_offline_outlined,
-                                label: s.importBackup,
-                                onTap: () => importBackupFlow(context),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: AppMetrics.gutterXs),
-                        Text(
-                          s.backupNote,
-                          style: AppText.labelSmall.copyWith(
-                            color: c.onSurfaceVariant,
-                          ),
-                        ),
-                        const SizedBox(height: AppMetrics.gutterLg),
-                      ],
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppMetrics.gutterXl,
                     ),
+                    child: const SettingsPanel(),
                   ),
                 ),
                 _SheetDone(s: s),
@@ -264,12 +273,9 @@ class _SectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = WalletColors.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppMetrics.gutterXl),
-      child: Text(
-        text,
-        style: AppText.labelMedium.copyWith(color: c.onSurfaceVariant),
-      ),
+    return Text(
+      text,
+      style: AppText.labelMedium.copyWith(color: c.onSurfaceVariant),
     );
   }
 }

@@ -207,8 +207,7 @@ Future<String?> _askPassword(
             child: Text(s.cancel),
           ),
           FilledButton(
-            onPressed: () =>
-                Navigator.of(dialogContext).pop(controller.text),
+            onPressed: () => Navigator.of(dialogContext).pop(controller.text),
             child: Text(s.done),
           ),
         ],

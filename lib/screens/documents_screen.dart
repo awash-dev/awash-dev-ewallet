@@ -1,10 +1,10 @@
-import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../localization/app_strings.dart';
 import '../models/document.dart';
 import '../state/repository_scope.dart';
 import '../theme/app_theme.dart';
+import '../widgets/wallet_page_route.dart';
 import '../widgets/document_actions.dart';
 import '../widgets/document_card.dart';
 import 'document_editor_screen.dart';
@@ -13,7 +13,7 @@ import 'document_editor_screen.dart';
 enum _SortMode { newest, expiry, name }
 
 /// Lists documents as visual cards with an optional type filter and an add
-/// button. Used by the Cards tab, the Travel tab and category pages.
+/// button. Used by the Cards tab and category pages.
 class DocumentsScreen extends StatefulWidget {
   const DocumentsScreen({
     super.key,
@@ -90,7 +90,6 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                   query: _query,
                   onQueryChanged: (value) => setState(() => _query = value),
                   onAdd: _openEditor,
-                  onScan: _scanCard,
                   onToggleLayout: () => setState(() => _grid = !_grid),
                   grid: useGrid,
                   sort: _sort,
@@ -181,48 +180,12 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
   Future<void> _openEditor() async {
     final filter = _filter;
     await Navigator.of(context).push<bool>(
-      MaterialPageRoute<bool>(
+      WalletPageRoute<bool>(
         builder: (_) => DocumentEditorScreen(
           initial: filter != null ? DocumentRecord(id: '', type: filter) : null,
         ),
       ),
     );
-  }
-
-  void _snack(String text) {
-    ScaffoldMessenger.maybeOf(context)
-      ?..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(text)));
-  }
-
-  Future<void> _scanCard() async {
-    final s = AppStrings.of(context);
-    try {
-      final picked = await ImagePicker().pickImage(
-        source: ImageSource.camera,
-        maxWidth: 2000,
-        imageQuality: 85,
-      );
-      if (picked == null || !mounted) return;
-      final bytes = await picked.readAsBytes();
-      if (!mounted) return;
-      final filter = _filter;
-      final initialType =
-          filter ??
-          (widget.types != null && widget.types!.isNotEmpty
-              ? widget.types!.first
-              : null);
-      await Navigator.of(context).push<bool>(
-        MaterialPageRoute<bool>(
-          builder: (_) => DocumentEditorScreen(
-            initialType: initialType,
-            initialFrontBytes: bytes,
-          ),
-        ),
-      );
-    } catch (_) {
-      if (mounted) _snack(s.pickImageFailed);
-    }
   }
 
   Future<void> _openCard(DocumentRecord doc) async {
@@ -247,7 +210,6 @@ class _CompactAppBar extends StatelessWidget {
     required this.query,
     required this.onQueryChanged,
     required this.onAdd,
-    required this.onScan,
     required this.onToggleLayout,
     required this.grid,
     required this.sort,
@@ -259,7 +221,6 @@ class _CompactAppBar extends StatelessWidget {
   final String query;
   final ValueChanged<String> onQueryChanged;
   final VoidCallback onAdd;
-  final VoidCallback onScan;
   final VoidCallback onToggleLayout;
   final bool grid;
   final _SortMode sort;
@@ -322,11 +283,6 @@ class _CompactAppBar extends StatelessWidget {
                 icon: Icon(grid ? Icons.view_list : Icons.grid_view),
                 tooltip: AppStrings.of(context).toggleView,
                 onPressed: onToggleLayout,
-              ),
-              IconButton(
-                icon: const Icon(Icons.document_scanner_outlined),
-                tooltip: AppStrings.of(context).scanCard,
-                onPressed: onScan,
               ),
               IconButton(
                 icon: const Icon(Icons.add),

@@ -12,9 +12,10 @@ import 'documents_screen.dart';
 import 'home_screen.dart';
 import 'notifications_screen.dart';
 import 'profile_screen.dart';
+import 'scan_screen.dart';
 
 /// Root shell with five bottom navigation tabs, in this order:
-/// Home, Cards, Travel, Notifications, Profile.
+/// Home, Cards, Scan, Notifications, Profile.
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
 
@@ -25,11 +26,11 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell>
     with SingleTickerProviderStateMixin {
   static const _cardsTab = 1;
-  static const _travelTab = 2;
   static const _notificationsTab = 3;
   static const _profileTab = 4;
 
   int _index = 0;
+  int _slideDirection = 1;
   AlertFilter _alertFilter = AlertFilter.all;
   int _alertFilterRequest = 0;
   String? _reminderKey;
@@ -44,10 +45,6 @@ class _AppShellState extends State<AppShell>
     parent: _tabAnim,
     curve: Curves.easeOut,
   );
-  late final Animation<Offset> _tabSlide = Tween<Offset>(
-    begin: const Offset(0, 0.02),
-    end: Offset.zero,
-  ).animate(CurvedAnimation(parent: _tabAnim, curve: Curves.easeOutCubic));
 
   @override
   void dispose() {
@@ -110,6 +107,7 @@ class _AppShellState extends State<AppShell>
 
   void _setIndex(int index) {
     if (index == _index) return;
+    _slideDirection = index > _index ? 1 : -1;
     setState(() => _index = index);
     _tabAnim.forward(from: 0);
   }
@@ -118,6 +116,7 @@ class _AppShellState extends State<AppShell>
   /// stat card.
   void _openAlerts(AlertFilter filter) {
     final changed = filter != _alertFilter || _index != _notificationsTab;
+    if (changed) _slideDirection = _notificationsTab > _index ? 1 : -1;
     setState(() {
       _alertFilter = filter;
       _alertFilterRequest++;
@@ -139,14 +138,21 @@ class _AppShellState extends State<AppShell>
             child: FadeTransition(
               opacity: _tabFade,
               child: SlideTransition(
-                position: _tabSlide,
+                position: Tween<Offset>(
+                  begin: Offset(_slideDirection * 0.08, 0),
+                  end: Offset.zero,
+                ).animate(
+                  CurvedAnimation(
+                    parent: _tabAnim,
+                    curve: Curves.easeOutCubic,
+                  ),
+                ),
                 child: IndexedStack(
                   index: _index,
                   children: [
                     HomeScreen(
                       onOpenProfile: () => _setIndex(_profileTab),
                       onOpenCards: () => _setIndex(_cardsTab),
-                      onOpenTravel: () => _setIndex(_travelTab),
                       onOpenNotifications: () => _setIndex(_notificationsTab),
                       onOpenExpiring: () => _openAlerts(AlertFilter.soon),
                       onOpenExpired: () => _openAlerts(AlertFilter.expired),
@@ -156,12 +162,7 @@ class _AppShellState extends State<AppShell>
                       title: s.cardsTitle,
                       embedded: true,
                     ),
-                    DocumentsScreen(
-                      key: const ValueKey('tab-travel'),
-                      title: s.travelTitle,
-                      types: const [DocumentType.passport, DocumentType.visa],
-                      embedded: true,
-                    ),
+                    const ScanScreen(key: ValueKey('tab-scan')),
                     NotificationsScreen(
                       key: const ValueKey('tab-notifications'),
                       initialFilter: _alertFilter,

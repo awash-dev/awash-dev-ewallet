@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 
-/// In-app splash shown for about two seconds before the wallet opens.
+/// In-app splash shown for about five seconds before the wallet opens.
 /// Follows the active light/dark theme.
 class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});

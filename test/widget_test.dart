@@ -65,7 +65,7 @@ void main() {
 
     // Header, profile card, actions and empty state are all present.
     // The header shows the palm logo instead of the app title.
-    expect(find.text('Awash Dev eWallet'), findsOneWidget);
+    expect(find.text('Awash Dev'), findsOneWidget);
     expect(find.text('absher'), findsNothing);
     expect(find.text('طارق المنصور'), findsOneWidget);
     // search is now available in the cards screen
@@ -127,16 +127,28 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Five bottom tabs are ordered Home, Cards, Travel, Alerts, '
+  testWidgets('Five bottom tabs are ordered Home, Cards, Scan, Alerts, '
       'Profile', (WidgetTester tester) async {
     await _pumpApp(tester);
 
     final nav = find.byType(WalletBottomNav);
+    // Only the active tab shows its label. Other tabs show an outline icon.
     final navLabels = tester
         .widgetList<Text>(find.descendant(of: nav, matching: find.byType(Text)))
         .map((t) => t.data)
         .toList();
-    expect(navLabels, ['الرئيسية', 'البطاقات', 'السفر', 'الإشعارات', 'ملفي']);
+    expect(navLabels, ['الرئيسية']);
+    final navIcons = tester
+        .widgetList<Icon>(find.descendant(of: nav, matching: find.byType(Icon)))
+        .map((i) => i.icon)
+        .toList();
+    expect(navIcons, [
+      Icons.home_rounded,
+      Icons.credit_card_outlined,
+      Icons.document_scanner_outlined,
+      Icons.notifications_none_rounded,
+      Icons.person_outline,
+    ]);
     expect(
       find.descendant(of: nav, matching: find.byType(InkWell)),
       findsNWidgets(5),
@@ -145,38 +157,55 @@ void main() {
     expect(find.text('More'), findsNothing);
 
     // Cards tab: no search bar on tab screens.
-    await tester.tap(find.descendant(of: nav, matching: find.text('البطاقات')));
+    await tester.tap(
+      find.descendant(
+        of: nav,
+        matching: find.byIcon(Icons.credit_card_outlined),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text('جميع البطاقات'), findsOneWidget);
     // search is now available in the cards screen
     expect(find.text('معلوماتي الشخصية'), findsNothing);
 
-    // Travel tab.
-    await tester.tap(find.descendant(of: nav, matching: find.text('السفر')));
+    // Scan tab.
+    await tester.tap(
+      find.descendant(
+        of: nav,
+        matching: find.byIcon(Icons.document_scanner_outlined),
+      ),
+    );
     await tester.pumpAndSettle();
-    expect(find.text('جوازات السفر والتأشيرات'), findsOneWidget);
+    expect(find.text('مسح بطاقة'), findsOneWidget);
     expect(find.text('جميع البطاقات'), findsNothing);
 
     // Notifications tab: expiry report with no documents.
     await tester.tap(
-      find.descendant(of: nav, matching: find.text('الإشعارات')),
+      find.descendant(
+        of: nav,
+        matching: find.byIcon(Icons.notifications_none_rounded),
+      ),
     );
     await tester.pumpAndSettle();
     expect(find.text('لا توجد تنبيهات'), findsOneWidget);
     expect(find.text('الوصول السريع'), findsNothing);
 
     // Profile tab: the header has no back arrow.
-    await tester.tap(find.descendant(of: nav, matching: find.text('ملفي')));
+    await tester.tap(
+      find.descendant(of: nav, matching: find.byIcon(Icons.person_outline)),
+    );
     await tester.pumpAndSettle();
-    expect(find.text('معلوماتي الشخصية'), findsOneWidget);
-    expect(find.text('بطاقة الهوية الوطنية'), findsWidgets);
+    expect(find.text('اللغة'), findsOneWidget);
+    expect(find.text('النسخ الاحتياطي'), findsOneWidget);
     expect(find.byTooltip('رجوع'), findsNothing);
 
     // Back to Home.
-    await tester.tap(find.descendant(of: nav, matching: find.text('الرئيسية')));
+    await tester.tap(
+      find.descendant(of: nav, matching: find.byIcon(Icons.home_outlined)),
+    );
     await tester.pumpAndSettle();
     expect(find.text('الوصول السريع'), findsOneWidget);
-    expect(find.text('جوازات السفر والتأشيرات'), findsNothing);
+    expect(find.text('مسح'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -253,13 +282,13 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byType(WalletBottomNav),
-        matching: find.text('Profile'),
+        matching: find.byIcon(Icons.person_outline),
       ),
     );
     await tester.pumpAndSettle();
     expect(find.text('My profile'), findsOneWidget);
-    expect(find.text('My personal info'), findsOneWidget);
-    expect(find.text('National ID'), findsWidgets);
+    expect(find.text('Language'), findsOneWidget);
+    expect(find.text('Backup'), findsOneWidget);
 
     // A new AppSettings instance reads the saved values back.
     final reloaded = AppSettings();
@@ -430,7 +459,12 @@ void main() {
       expect(find.text('الإشعارات'), findsWidgets);
       expect(find.text('لا توجد تنبيهات'), findsOneWidget);
       expect(tester.takeException(), isNull);
-      await tester.tap(find.text('الرئيسية'));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(WalletBottomNav),
+          matching: find.byIcon(Icons.home_outlined),
+        ),
+      );
       await tester.pumpAndSettle();
 
       // Settings sheet.
@@ -446,34 +480,46 @@ void main() {
       await tester.tap(
         find.descendant(
           of: find.byType(WalletBottomNav),
-          matching: find.text('ملفي'),
+          matching: find.byIcon(Icons.person_outline),
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('معلوماتي الشخصية'), findsOneWidget);
-      expect(_brightnessAt(tester, find.text('معلوماتي الشخصية')), expected);
+      expect(find.text('اللغة'), findsOneWidget);
+      expect(_brightnessAt(tester, find.text('اللغة')), expected);
       expect(tester.takeException(), isNull);
 
       // Cards tab.
-      await tester.tap(find.text('البطاقات'));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(WalletBottomNav),
+          matching: find.byIcon(Icons.credit_card_outlined),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.text('جميع البطاقات'), findsOneWidget);
       expect(_brightnessAt(tester, find.text('جميع البطاقات')), expected);
       expect(find.byType(DocumentCard), findsNWidgets(2));
       expect(tester.takeException(), isNull);
 
-      // Travel tab.
-      await tester.tap(find.text('السفر'));
-      await tester.pumpAndSettle();
-      expect(find.text('جوازات السفر والتأشيرات'), findsOneWidget);
-      expect(
-        _brightnessAt(tester, find.text('جوازات السفر والتأشيرات')),
-        expected,
+      // Scan tab.
+      await tester.tap(
+        find.descendant(
+          of: find.byType(WalletBottomNav),
+          matching: find.byIcon(Icons.document_scanner_outlined),
+        ),
       );
+      await tester.pumpAndSettle();
+      expect(find.text('مسح بطاقة'), findsOneWidget);
+      expect(_brightnessAt(tester, find.text('مسح بطاقة')), expected);
       expect(tester.takeException(), isNull);
 
       // Back to Home.
-      await tester.tap(find.text('الرئيسية'));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(WalletBottomNav),
+          matching: find.byIcon(Icons.home_outlined),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.text('الوصول السريع'), findsOneWidget);
       expect(find.byType(DocumentCard), findsNWidgets(2));

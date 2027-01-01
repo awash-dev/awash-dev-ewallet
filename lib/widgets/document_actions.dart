@@ -6,6 +6,7 @@ import '../models/document.dart';
 import '../screens/document_editor_screen.dart';
 import '../state/repository_scope.dart';
 import '../theme/app_theme.dart';
+import '../widgets/wallet_page_route.dart';
 import 'image_viewer.dart';
 
 /// Opens the saved images of [doc] in the full-screen viewer, starting at
@@ -96,7 +97,7 @@ Future<void> showDocumentActions(
   if (action == null || !context.mounted) return;
   if (action == _DocumentAction.edit) {
     await Navigator.of(context).push<bool>(
-      MaterialPageRoute<bool>(
+      WalletPageRoute<bool>(
         builder: (_) => DocumentEditorScreen(initial: doc),
       ),
     );
