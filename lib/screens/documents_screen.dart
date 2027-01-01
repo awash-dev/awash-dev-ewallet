@@ -1,3 +1,4 @@
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../localization/app_strings.dart';
@@ -70,6 +71,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                   query: _query,
                   onQueryChanged: (value) => setState(() => _query = value),
                   onAdd: _openEditor,
+                  onScan: _scanCard,
                   onToggleLayout: () => setState(() => _grid = !_grid),
                   grid: useGrid,
                 ),
@@ -166,6 +168,41 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
     );
   }
 
+  void _snack(String text) {
+    ScaffoldMessenger.maybeOf(context)
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  Future<void> _scanCard() async {
+    final s = AppStrings.of(context);
+    try {
+      final picked = await ImagePicker().pickImage(
+        source: ImageSource.camera,
+        maxWidth: 2000,
+        imageQuality: 85,
+      );
+      if (picked == null || !mounted) return;
+      final bytes = await picked.readAsBytes();
+      if (!mounted) return;
+      final filter = _filter;
+      final initialType = filter ??
+          (widget.types != null && widget.types!.isNotEmpty
+              ? widget.types!.first
+              : null);
+      await Navigator.of(context).push<bool>(
+        MaterialPageRoute<bool>(
+          builder: (_) => DocumentEditorScreen(
+            initialType: initialType,
+            initialFrontBytes: bytes,
+          ),
+        ),
+      );
+    } catch (_) {
+      if (mounted) _snack(s.pickImageFailed);
+    }
+  }
+
   Future<void> _openCard(DocumentRecord doc) async {
     final opened = await openDocumentImages(context, doc);
     if (!opened && mounted) {
@@ -188,6 +225,7 @@ class _CompactAppBar extends StatelessWidget {
     required this.query,
     required this.onQueryChanged,
     required this.onAdd,
+    required this.onScan,
     required this.onToggleLayout,
     required this.grid,
   });
@@ -197,6 +235,7 @@ class _CompactAppBar extends StatelessWidget {
   final String query;
   final ValueChanged<String> onQueryChanged;
   final VoidCallback onAdd;
+  final VoidCallback onScan;
   final VoidCallback onToggleLayout;
   final bool grid;
 
@@ -233,6 +272,11 @@ class _CompactAppBar extends StatelessWidget {
               IconButton(
                 icon: Icon(grid ? Icons.view_list : Icons.grid_view),
                 onPressed: onToggleLayout,
+              ),
+              IconButton(
+                icon: const Icon(Icons.document_scanner_outlined),
+                tooltip: AppStrings.of(context).isRtl ? 'مسح' : 'Scan card',
+                onPressed: onScan,
               ),
               IconButton(icon: const Icon(Icons.add), onPressed: onAdd),
             ],

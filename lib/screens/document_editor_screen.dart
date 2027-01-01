@@ -14,9 +14,16 @@ import '../widgets/page_header.dart';
 /// filled floating-label fields, a grouped image upload card and one primary
 /// action button.
 class DocumentEditorScreen extends StatefulWidget {
-  const DocumentEditorScreen({super.key, this.initial});
+  const DocumentEditorScreen({
+    super.key,
+    this.initial,
+    this.initialType,
+    this.initialFrontBytes,
+  });
 
   final DocumentRecord? initial;
+  final DocumentType? initialType;
+  final Uint8List? initialFrontBytes;
 
   @override
   State<DocumentEditorScreen> createState() => _DocumentEditorScreenState();
@@ -46,8 +53,12 @@ class _DocumentEditorScreenState extends State<DocumentEditorScreen> {
   void initState() {
     super.initState();
     final d = widget.initial;
-    _type = d?.type ?? DocumentType.identityCard;
+    _type = d?.type ?? widget.initialType ?? DocumentType.identityCard;
     _fullName = TextEditingController(text: d?.fullName ?? '');
+    if (widget.initialFrontBytes != null) {
+      _frontBytes = widget.initialFrontBytes;
+      _removeFront = false;
+    }
     _docNumber = TextEditingController(text: d?.documentNumber ?? '');
     _expiryDate = d?.expiryDate ?? '';
   }
