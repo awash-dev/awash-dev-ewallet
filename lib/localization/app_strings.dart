@@ -23,6 +23,11 @@ class AppStrings {
     required this.passport,
     required this.visa,
     required this.shahada,
+    required this.bankCard,
+    required this.healthInsurance,
+    required this.vehicleRegistration,
+    required this.studentId,
+    required this.workPermit,
     required this.addDocument,
     required this.editDocument,
     required this.deleteDocument,
@@ -139,6 +144,11 @@ class AppStrings {
   final String passport;
   final String visa;
   final String shahada;
+  final String bankCard;
+  final String healthInsurance;
+  final String vehicleRegistration;
+  final String studentId;
+  final String workPermit;
   final String addDocument;
   final String editDocument;
   final String deleteDocument;
@@ -258,6 +268,16 @@ class AppStrings {
         return visa;
       case 'shahada':
         return shahada;
+      case 'bankCard':
+        return bankCard;
+      case 'healthInsurance':
+        return healthInsurance;
+      case 'vehicleRegistration':
+        return vehicleRegistration;
+      case 'studentId':
+        return studentId;
+      case 'workPermit':
+        return workPermit;
       // Legacy removed types map to the general shahada category.
       default:
         return shahada;
@@ -299,6 +319,11 @@ class AppStrings {
     passport: 'جواز السفر',
     visa: 'تأشيرة',
     shahada: 'شهادة',
+    bankCard: 'بطاقة بنكية',
+    healthInsurance: 'تأمين صحي',
+    vehicleRegistration: 'تسجيل مركبة',
+    studentId: 'هوية طالب',
+    workPermit: 'تصريح عمل',
     addDocument: 'إضافة وثيقة',
     editDocument: 'تعديل الوثيقة',
     deleteDocument: 'حذف الوثيقة',
@@ -419,6 +444,11 @@ class AppStrings {
     passport: 'Passport',
     visa: 'Visa',
     shahada: 'Shahada Certificate',
+    bankCard: 'Bank card',
+    healthInsurance: 'Health insurance',
+    vehicleRegistration: 'Vehicle registration',
+    studentId: 'Student ID',
+    workPermit: 'Work permit',
     addDocument: 'Add document',
     editDocument: 'Edit document',
     deleteDocument: 'Delete document',

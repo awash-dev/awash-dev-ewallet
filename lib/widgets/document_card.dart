@@ -74,6 +74,46 @@ DocStyle docStyleFor(DocumentType type) {
         accent: Color(0xFFFECDD3),
         icon: Icons.flight_takeoff_outlined,
       );
+    case DocumentType.bankCard:
+      return const DocStyle(
+        background: Color(0xFF1E3A8A),
+        gradientEnd: Color(0xFF3B82F6),
+        foreground: Colors.white,
+        accent: Color(0xFFBFDBFE),
+        icon: Icons.credit_card_outlined,
+      );
+    case DocumentType.healthInsurance:
+      return const DocStyle(
+        background: Color(0xFF047857),
+        gradientEnd: Color(0xFF10B981),
+        foreground: Colors.white,
+        accent: Color(0xFFA7F3D0),
+        icon: Icons.health_and_safety_outlined,
+      );
+    case DocumentType.vehicleRegistration:
+      return const DocStyle(
+        background: Color(0xFF4B5563),
+        gradientEnd: Color(0xFF9CA3AF),
+        foreground: Colors.white,
+        accent: Color(0xFFE5E7EB),
+        icon: Icons.directions_car_filled_outlined,
+      );
+    case DocumentType.studentId:
+      return const DocStyle(
+        background: Color(0xFF7C2D12),
+        gradientEnd: Color(0xFFF97316),
+        foreground: Colors.white,
+        accent: Color(0xFFFED7AA),
+        icon: Icons.school_outlined,
+      );
+    case DocumentType.workPermit:
+      return const DocStyle(
+        background: Color(0xFF312E81),
+        gradientEnd: Color(0xFF6366F1),
+        foreground: Colors.white,
+        accent: Color(0xFFC7D2FE),
+        icon: Icons.work_outline,
+      );
   }
 }
 
@@ -90,6 +130,16 @@ String _arabicCardTitle(DocumentType type, AppStrings s) {
       return 'تأشيرة';
     case DocumentType.shahada:
       return 'شهادة';
+    case DocumentType.bankCard:
+      return 'بطاقة بنكية';
+    case DocumentType.healthInsurance:
+      return 'تأمين صحي';
+    case DocumentType.vehicleRegistration:
+      return 'تسجيل مركبة';
+    case DocumentType.studentId:
+      return 'هوية طالب';
+    case DocumentType.workPermit:
+      return 'تصريح عمل';
     case DocumentType.identityCard:
     case DocumentType.governmentId:
       return s.typeLabel(type.name);

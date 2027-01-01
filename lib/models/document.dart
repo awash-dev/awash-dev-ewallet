@@ -10,6 +10,11 @@ enum DocumentType {
   passport,
   visa,
   shahada,
+  bankCard,
+  healthInsurance,
+  vehicleRegistration,
+  studentId,
+  workPermit,
 }
 
 /// One saved document. Images are stored separately and referenced by key.
