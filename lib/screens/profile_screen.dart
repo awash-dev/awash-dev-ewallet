@@ -125,7 +125,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     style: AppText.headlineSmall.copyWith(color: c.onSurface),
                   ),
                   const SizedBox(height: AppMetrics.gutterSm),
-                  for (final type in DocumentType.values) ...[
+                                      for (final type in DocumentType.values) ...[
                     DocumentListTile(
                       icon: docStyleFor(type).icon,
                       color: docStyleFor(type).accent,
@@ -138,6 +138,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                     const SizedBox(height: AppMetrics.gutterSm),
                   ],
+                  const SizedBox(height: AppMetrics.gutterMd),
+                  _DeveloperCard(isRtl: s.isRtl),
                 ],
               ),
             ),
@@ -444,6 +446,41 @@ class _DialogField extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppMetrics.radiusMd),
           borderSide: BorderSide.none,
         ),
+      ),
+    );
+  }
+}
+
+class _DeveloperCard extends StatelessWidget {
+  const _DeveloperCard({required this.isRtl});
+
+  final bool isRtl;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = WalletColors.of(context);
+    return Container(
+      padding: const EdgeInsets.all(AppMetrics.gutterMd),
+      decoration: BoxDecoration(
+        color: c.card,
+        borderRadius: BorderRadius.circular(AppMetrics.radiusLg),
+        border: Border.all(color: c.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            isRtl ? 'المطور' : 'Developer',
+            style: AppText.titleMedium.copyWith(color: c.onCard),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            isRtl
+                ? 'Awash Dev Solution PLC\nلإنشاء تطبيق مشابه أو متقدم، اتصل على 0987025788 أو زر portfolios.pro.et'
+                : 'Awash Dev Solution PLC\nTo create a similar or advanced app, call 0987025788 or visit portfolios.pro.et',
+            style: AppText.labelSmall.copyWith(color: c.onSurfaceVariant),
+          ),
+        ],
       ),
     );
   }

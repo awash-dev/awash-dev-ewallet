@@ -94,6 +94,13 @@ The application is not affiliated with any government identity authority.
 
 Building innovative, accessible and secure digital solutions.
 
+### Contact
+
+- Phone: 0987025788
+- Portfolio: https://portfolios.pro.et
+
+To create a similar or advanced app, call 0987025788 or visit https://portfolios.pro.et.
+
 ## Copyright
 
 Copyright © 2026 Awash Dev Solution PLC.
