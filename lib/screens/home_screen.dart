@@ -321,82 +321,99 @@ class _ProfileSummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final repo = RepositoryScope.of(context);
     final c = WalletColors.of(context);
-    return Material(
-      color: c.card,
-      borderRadius: BorderRadius.circular(AppMetrics.radiusLg),
-      child: InkWell(
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [c.primary, c.primaryContainer],
+        ),
         borderRadius: BorderRadius.circular(AppMetrics.radiusLg),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(AppMetrics.gutterMd),
-          child: Row(
-            children: [
-              GestureDetector(
-                onTap: onEditPhoto,
-                child: Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: c.primary, width: 2),
-                  ),
-                  child: ClipOval(
-                    child: VaultImage(
-                      repository: repo,
-                      imageKey: repo.profilePhotoKey,
-                      placeholder: Image.asset(
-                        'assets/images/logo.png',
-                        fit: BoxFit.cover,
+        boxShadow: [
+          BoxShadow(
+            color: c.primary.withValues(alpha: 0.22),
+            blurRadius: 14,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(AppMetrics.radiusLg),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppMetrics.radiusLg),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(AppMetrics.gutterMd),
+            child: Row(
+              children: [
+                GestureDetector(
+                  onTap: onEditPhoto,
+                  child: Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 2),
+                    ),
+                    child: ClipOval(
+                      child: VaultImage(
+                        repository: repo,
+                        imageKey: repo.profilePhotoKey,
+                        placeholder: Image.asset(
+                          'assets/images/logo.png',
+                          fit: BoxFit.cover,
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(width: AppMetrics.gutterMd),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      repo.ownerName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.titleMedium.copyWith(color: c.onCard),
-                    ),
-                    const SizedBox(height: 2),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            walletVisible
-                                ? repo.walletId
-                                : maskWalletId(repo.walletId),
-                            style: AppText.monoSmall.copyWith(
-                              color: c.onSurfaceVariant,
+                const SizedBox(width: AppMetrics.gutterMd),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        repo.ownerName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.titleMedium.copyWith(color: Colors.white),
+                      ),
+                      const SizedBox(height: 2),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              walletVisible
+                                  ? repo.walletId
+                                  : maskWalletId(repo.walletId),
+                              style: AppText.monoSmall.copyWith(
+                                color: Colors.white.withValues(alpha: 0.85),
+                              ),
                             ),
                           ),
-                        ),
-                        IconButton(
-                          iconSize: 18,
-                          onPressed: onToggleWallet,
-                          icon: Icon(
-                            walletVisible
-                                ? Icons.visibility_off
-                                : Icons.visibility,
-                            color: c.onSurfaceVariant,
+                          IconButton(
+                            iconSize: 18,
+                            onPressed: onToggleWallet,
+                            icon: Icon(
+                              walletVisible
+                                  ? Icons.visibility_off
+                                  : Icons.visibility,
+                              color: Colors.white,
+                            ),
                           ),
-                        ),
-                        IconButton(
-                          iconSize: 18,
-                          onPressed: onCopy,
-                          icon: Icon(Icons.copy, color: c.onSurfaceVariant),
-                        ),
-                      ],
-                    ),
-                  ],
+                          IconButton(
+                            iconSize: 18,
+                            onPressed: onCopy,
+                            icon: const Icon(Icons.copy, color: Colors.white),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
