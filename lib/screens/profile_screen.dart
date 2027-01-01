@@ -91,9 +91,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         bottom: false,
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: AppMetrics.maxContentWidth,
-            ),
+            constraints: const BoxConstraints(maxWidth: AppMetrics.maxContentWidth),
             child: SingleChildScrollView(
               padding: EdgeInsets.fromLTRB(
                 AppMetrics.pageMargin,
@@ -106,7 +104,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 children: [
                   _ProfileHeader(),
                   const SizedBox(height: AppMetrics.gutterMd),
-                  _ProfileCard(
+                  _HeroCard(
                     walletVisible: _walletVisible,
                     onToggleWallet: () =>
                         setState(() => _walletVisible = !_walletVisible),
@@ -125,7 +123,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     style: AppText.headlineSmall.copyWith(color: c.onSurface),
                   ),
                   const SizedBox(height: AppMetrics.gutterSm),
-                                      for (final type in DocumentType.values) ...[
+                  for (final type in DocumentType.values) ...[
                     DocumentListTile(
                       icon: docStyleFor(type).icon,
                       color: docStyleFor(type).accent,
@@ -158,16 +156,36 @@ class _ProfileHeader extends StatelessWidget {
     final top = MediaQuery.paddingOf(context).top;
     return Padding(
       padding: EdgeInsets.only(top: top + AppMetrics.gutterSm),
-      child: Text(
-        s.myProfile,
-        style: AppText.headlineMedium.copyWith(color: c.onSurface),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              s.myProfile,
+              style: AppText.headlineMedium.copyWith(color: c.onSurface),
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppMetrics.gutterSm,
+              vertical: 4,
+            ),
+            decoration: BoxDecoration(
+              color: c.primaryContainer,
+              borderRadius: BorderRadius.circular(AppMetrics.radiusFull),
+            ),
+            child: Text(
+              'Awash Dev',
+              style: AppText.labelSmall.copyWith(color: c.onPrimaryContainer),
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
-class _ProfileCard extends StatelessWidget {
-  const _ProfileCard({
+class _HeroCard extends StatelessWidget {
+  const _HeroCard({
     required this.walletVisible,
     required this.onToggleWallet,
     required this.onCopy,
@@ -186,80 +204,97 @@ class _ProfileCard extends StatelessWidget {
     final repo = RepositoryScope.of(context);
     final c = WalletColors.of(context);
     return Container(
-      padding: const EdgeInsets.all(AppMetrics.gutterMd),
+      padding: const EdgeInsets.all(AppMetrics.gutterLg),
       decoration: BoxDecoration(
-        color: c.card,
-        borderRadius: BorderRadius.circular(AppMetrics.radiusLg),
-        border: Border.all(color: c.outlineVariant),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [c.primary, c.primaryContainer],
+        ),
+        borderRadius: BorderRadius.circular(AppMetrics.radiusXl),
+        boxShadow: [
+          BoxShadow(
+            color: c.primary.withValues(alpha: 0.25),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
+          ),
+        ],
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          GestureDetector(
-            onTap: onEditPhoto,
-            child: Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: c.primary, width: 2),
-              ),
-              child: ClipOval(
-                child: VaultImage(
-                  repository: repo,
-                  imageKey: repo.profilePhotoKey,
-                  placeholder: Image.asset(
-                    'assets/images/logo.png',
-                    fit: BoxFit.cover,
+          Row(
+            children: [
+              GestureDetector(
+                onTap: onEditPhoto,
+                child: Container(
+                  width: 72,
+                  height: 72,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white, width: 2.5),
+                  ),
+                  child: ClipOval(
+                    child: VaultImage(
+                      repository: repo,
+                      imageKey: repo.profilePhotoKey,
+                      placeholder: Image.asset(
+                        'assets/images/logo.png',
+                        fit: BoxFit.cover,
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ),
-          ),
-          const SizedBox(width: AppMetrics.gutterMd),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  repo.ownerName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppText.titleMedium.copyWith(color: c.onCard),
-                ),
-                const SizedBox(height: 2),
-                Row(
+              const SizedBox(width: AppMetrics.gutterMd),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Text(
-                        walletVisible
-                            ? repo.walletId
-                            : maskWalletId(repo.walletId),
-                        style: AppText.monoSmall.copyWith(
-                          color: c.onSurfaceVariant,
+                    Text(
+                      repo.ownerName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.titleMedium.copyWith(color: Colors.white),
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            walletVisible
+                                ? repo.walletId
+                                : maskWalletId(repo.walletId),
+                            style: AppText.monoSmall.copyWith(
+                              color: Colors.white.withValues(alpha: 0.85),
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
-                    IconButton(
-                      iconSize: 18,
-                      onPressed: onToggleWallet,
-                      icon: Icon(
-                        walletVisible ? Icons.visibility_off : Icons.visibility,
-                        color: c.onSurfaceVariant,
-                      ),
-                    ),
-                    IconButton(
-                      iconSize: 18,
-                      onPressed: onCopy,
-                      icon: Icon(Icons.copy, color: c.onSurfaceVariant),
+                        IconButton(
+                          iconSize: 18,
+                          onPressed: onToggleWallet,
+                          icon: Icon(
+                            walletVisible
+                                ? Icons.visibility_off
+                                : Icons.visibility,
+                            color: Colors.white,
+                          ),
+                        ),
+                        IconButton(
+                          iconSize: 18,
+                          onPressed: onCopy,
+                          icon: const Icon(Icons.copy, color: Colors.white),
+                        ),
+                      ],
                     ),
                   ],
                 ),
-              ],
-            ),
-          ),
-          IconButton(
-            icon: const Icon(Icons.edit_outlined),
-            onPressed: onEditInfo,
+              ),
+              IconButton(
+                icon: const Icon(Icons.edit_outlined, color: Colors.white),
+                onPressed: onEditInfo,
+              ),
+            ],
           ),
         ],
       ),
@@ -276,17 +311,23 @@ class _StatsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
+    final c = WalletColors.of(context);
     return Row(
       children: [
         Expanded(
           child: _StatCard(
             label: AppStrings.of(context).allDocuments,
             value: '$total',
+            color: c.primary,
           ),
         ),
         const SizedBox(width: AppMetrics.gutterSm),
         Expanded(
-          child: _StatCard(label: s.expired, value: '$expired'),
+          child: _StatCard(
+            label: s.expired,
+            value: '$expired',
+            color: c.error,
+          ),
         ),
       ],
     );
@@ -294,10 +335,15 @@ class _StatsRow extends StatelessWidget {
 }
 
 class _StatCard extends StatelessWidget {
-  const _StatCard({required this.label, required this.value});
+  const _StatCard({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
 
   final String label;
   final String value;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -305,12 +351,22 @@ class _StatCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppMetrics.gutterMd),
       decoration: BoxDecoration(
-        color: c.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(AppMetrics.radiusMd),
+        color: c.card,
+        borderRadius: BorderRadius.circular(AppMetrics.radiusLg),
+        border: Border.all(color: c.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Container(
+            width: 32,
+            height: 4,
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: BorderRadius.circular(AppMetrics.radiusFull),
+            ),
+          ),
+          const SizedBox(height: AppMetrics.gutterSm),
           Text(
             value,
             style: AppText.headlineMedium.copyWith(color: c.onSurface),
