@@ -12,6 +12,7 @@ import '../widgets/document_card.dart';
 import '../widgets/image_picker_sheet.dart';
 import '../widgets/settings_sheet.dart';
 import '../widgets/vault_image.dart';
+import '../widgets/wallet_shared.dart';
 import 'document_editor_screen.dart';
 
 /// Home screen of the Awash Dev eWallet: profile summary, stats, recent
@@ -23,12 +24,16 @@ class HomeScreen extends StatefulWidget {
     required this.onOpenCards,
     required this.onOpenTravel,
     required this.onOpenNotifications,
+    required this.onOpenExpiring,
+    required this.onOpenExpired,
   });
 
   final VoidCallback onOpenProfile;
   final VoidCallback onOpenCards;
   final VoidCallback onOpenTravel;
   final VoidCallback onOpenNotifications;
+  final VoidCallback onOpenExpiring;
+  final VoidCallback onOpenExpired;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -159,6 +164,9 @@ class _HomeScreenState extends State<HomeScreen> {
                           total: docs.length,
                           expiring: soon.length,
                           expired: expired.length,
+                          onTotalTap: widget.onOpenCards,
+                          onExpiringTap: widget.onOpenExpiring,
+                          onExpiredTap: widget.onOpenExpired,
                         ),
                         if (soon.isNotEmpty || expired.isNotEmpty) ...[
                           const SizedBox(height: AppMetrics.gutterMd),
@@ -280,7 +288,7 @@ class _HomeAppBar extends StatelessWidget {
           ),
           _IconAction(
             icon: Icons.search_rounded,
-            tooltip: s.isRtl ? 'بحث' : 'Search',
+            tooltip: s.searchLabel,
             onTap: onSearch,
           ),
           _IconAction(icon: Icons.add, tooltip: s.addDocument, onTap: onAdd),
@@ -436,7 +444,7 @@ class _ProfileSummaryCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                const Icon(Icons.chevron_right, color: Colors.white70),
+                Icon(forwardChevron(context), color: Colors.white70),
               ],
             ),
           ),
@@ -451,11 +459,17 @@ class _StatsRow extends StatelessWidget {
     required this.total,
     required this.expiring,
     required this.expired,
+    required this.onTotalTap,
+    required this.onExpiringTap,
+    required this.onExpiredTap,
   });
 
   final int total;
   final int expiring;
   final int expired;
+  final VoidCallback onTotalTap;
+  final VoidCallback onExpiringTap;
+  final VoidCallback onExpiredTap;
 
   @override
   Widget build(BuildContext context) {
@@ -469,6 +483,7 @@ class _StatsRow extends StatelessWidget {
             value: '$total',
             icon: Icons.folder_copy_outlined,
             color: c.primary,
+            onTap: onTotalTap,
           ),
         ),
         const SizedBox(width: AppMetrics.gutterSm),
@@ -478,6 +493,7 @@ class _StatsRow extends StatelessWidget {
             value: '$expiring',
             icon: Icons.schedule_rounded,
             color: c.tertiary,
+            onTap: onExpiringTap,
           ),
         ),
         const SizedBox(width: AppMetrics.gutterSm),
@@ -487,6 +503,7 @@ class _StatsRow extends StatelessWidget {
             value: '$expired',
             icon: Icons.error_outline_rounded,
             color: c.error,
+            onTap: onExpiredTap,
           ),
         ),
       ],
@@ -500,48 +517,57 @@ class _StatCard extends StatelessWidget {
     required this.value,
     required this.icon,
     required this.color,
+    this.onTap,
   });
 
   final String label;
   final String value;
   final IconData icon;
   final Color color;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final c = WalletColors.of(context);
-    return Container(
-      padding: const EdgeInsets.all(AppMetrics.gutterMd),
-      decoration: BoxDecoration(
-        color: c.card,
+    return Material(
+      color: c.card,
+      borderRadius: BorderRadius.circular(AppMetrics.radiusLg),
+      child: InkWell(
         borderRadius: BorderRadius.circular(AppMetrics.radiusLg),
-        border: Border.all(color: c.outlineVariant),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 30,
-            height: 30,
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.16),
-              borderRadius: BorderRadius.circular(AppMetrics.radiusSm),
-            ),
-            child: Icon(icon, size: 17, color: color),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(AppMetrics.gutterMd),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppMetrics.radiusLg),
+            border: Border.all(color: c.outlineVariant),
           ),
-          const SizedBox(height: AppMetrics.gutterSm),
-          Text(
-            value,
-            style: AppText.headlineMedium.copyWith(color: c.onSurface),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 30,
+                height: 30,
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(AppMetrics.radiusSm),
+                ),
+                child: Icon(icon, size: 17, color: color),
+              ),
+              const SizedBox(height: AppMetrics.gutterSm),
+              Text(
+                value,
+                style: AppText.headlineMedium.copyWith(color: c.onSurface),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppText.labelSmall.copyWith(color: c.onSurfaceVariant),
+              ),
+            ],
           ),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppText.labelSmall.copyWith(color: c.onSurfaceVariant),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -591,7 +617,7 @@ class _ExpiryBanner extends StatelessWidget {
                   style: AppText.labelMedium.copyWith(color: c.onSurface),
                 ),
               ),
-              Icon(Icons.chevron_right, size: 20, color: color),
+              Icon(forwardChevron(context), size: 20, color: color),
             ],
           ),
         ),
@@ -712,55 +738,63 @@ class _QuickAccessGrid extends StatelessWidget {
       (Icons.document_scanner_outlined, s.scanCard, c.primary, onScan),
       (Icons.add_rounded, s.addDocument, c.primary, onAdd),
     ];
-    final width = (MediaQuery.sizeOf(context).width - 32 - 8) / 2;
-    return Wrap(
-      spacing: AppMetrics.gutterSm,
-      runSpacing: AppMetrics.gutterSm,
-      children: [
-        for (final tile in tiles)
-          SizedBox(
-            width: width > 220 ? 220 : width,
-            child: Material(
-              color: c.card,
-              borderRadius: BorderRadius.circular(AppMetrics.radiusLg),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(AppMetrics.radiusLg),
-                onTap: tile.$4,
-                child: Container(
-                  padding: const EdgeInsets.all(AppMetrics.gutterMd),
-                  decoration: BoxDecoration(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final tileWidth = (constraints.maxWidth - AppMetrics.gutterSm) / 2;
+        return Wrap(
+          spacing: AppMetrics.gutterSm,
+          runSpacing: AppMetrics.gutterSm,
+          children: [
+            for (final tile in tiles)
+              SizedBox(
+                width: tileWidth,
+                child: Material(
+                  color: c.card,
+                  borderRadius: BorderRadius.circular(AppMetrics.radiusLg),
+                  child: InkWell(
                     borderRadius: BorderRadius.circular(AppMetrics.radiusLg),
-                    border: Border.all(color: c.outlineVariant),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 34,
-                        height: 34,
-                        decoration: BoxDecoration(
-                          color: tile.$3.withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(
-                            AppMetrics.radiusSm,
+                    onTap: tile.$4,
+                    child: Container(
+                      padding: const EdgeInsets.all(AppMetrics.gutterMd),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(
+                          AppMetrics.radiusLg,
+                        ),
+                        border: Border.all(color: c.outlineVariant),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 34,
+                            height: 34,
+                            decoration: BoxDecoration(
+                              color: tile.$3.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(
+                                AppMetrics.radiusSm,
+                              ),
+                            ),
+                            child: Icon(tile.$1, size: 18, color: tile.$3),
                           ),
-                        ),
-                        child: Icon(tile.$1, size: 18, color: tile.$3),
+                          const SizedBox(width: AppMetrics.gutterSm),
+                          Expanded(
+                            child: Text(
+                              tile.$2,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppText.labelMedium.copyWith(
+                                color: c.onCard,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: AppMetrics.gutterSm),
-                      Expanded(
-                        child: Text(
-                          tile.$2,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppText.labelMedium.copyWith(color: c.onCard),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ),
-            ),
-          ),
-      ],
+          ],
+        );
+      },
     );
   }
 }
@@ -811,7 +845,7 @@ class _SearchSheetState extends State<_SearchSheet> {
                 autofocus: true,
                 onChanged: (_) => _search(),
                 decoration: InputDecoration(
-                  hintText: s.isRtl ? 'بحث' : 'Search',
+                  hintText: s.searchHint,
                   prefixIcon: const Icon(Icons.search),
                 ),
               ),
@@ -820,8 +854,8 @@ class _SearchSheetState extends State<_SearchSheet> {
               child: _results.isEmpty
                   ? WalletEmptyState(
                       icon: Icons.search_off_rounded,
-                      title: s.isRtl ? 'لا توجد نتائج' : 'No results',
-                      description: '',
+                      title: s.noResultsTitle,
+                      description: s.noResultsDesc,
                     )
                   : ListView.separated(
                       padding: const EdgeInsets.fromLTRB(
@@ -843,8 +877,9 @@ class _SearchSheetState extends State<_SearchSheet> {
                           subtitle:
                               '${s.typeLabel(doc.type.name)} · ${doc.documentNumber}',
                           onTap: () {
-                            Navigator.of(context).pop();
-                            Navigator.of(context).push<bool>(
+                            final navigator = Navigator.of(context);
+                            navigator.pop();
+                            navigator.push<bool>(
                               MaterialPageRoute<bool>(
                                 builder: (_) =>
                                     DocumentEditorScreen(initial: doc),

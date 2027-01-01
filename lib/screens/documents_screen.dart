@@ -9,6 +9,9 @@ import '../widgets/document_actions.dart';
 import '../widgets/document_card.dart';
 import 'document_editor_screen.dart';
 
+/// Sort mode for the documents list.
+enum _SortMode { newest, expiry, name }
+
 /// Lists documents as visual cards with an optional type filter and an add
 /// button. Used by the Cards tab, the Travel tab and category pages.
 class DocumentsScreen extends StatefulWidget {
@@ -35,6 +38,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
   DocumentType? _filter;
   String _query = '';
   bool _grid = false;
+  _SortMode _sort = _SortMode.newest;
 
   @override
   Widget build(BuildContext context) {
@@ -46,6 +50,21 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
       _query,
       types: _filter != null ? [_filter!] : allowed?.toSet(),
     );
+    switch (_sort) {
+      case _SortMode.newest:
+        break;
+      case _SortMode.expiry:
+        results.sort(
+          (a, b) => (a.expiryDateTime ?? DateTime(9999)).compareTo(
+            b.expiryDateTime ?? DateTime(9999),
+          ),
+        );
+      case _SortMode.name:
+        results.sort(
+          (a, b) =>
+              a.fullName.toLowerCase().compareTo(b.fullName.toLowerCase()),
+        );
+    }
     final title =
         widget.title ?? (allowed == null ? s.cardsTitle : s.allDocuments);
     final c = WalletColors.of(context);
@@ -74,6 +93,8 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                   onScan: _scanCard,
                   onToggleLayout: () => setState(() => _grid = !_grid),
                   grid: useGrid,
+                  sort: _sort,
+                  onSort: (value) => setState(() => _sort = value),
                 ),
                 const SizedBox(height: AppMetrics.gutterSm),
                 _FilterChips(
@@ -96,9 +117,9 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                                   ),
                                 )
                               : WalletEmptyState(
-                                  icon: Icons.filter_alt_off,
-                                  title: s.emptyFilterDesc,
-                                  description: '',
+                                  icon: Icons.search_off_rounded,
+                                  title: s.noResultsTitle,
+                                  description: s.noResultsDesc,
                                 ),
                         )
                       : useGrid
@@ -186,7 +207,8 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
       final bytes = await picked.readAsBytes();
       if (!mounted) return;
       final filter = _filter;
-      final initialType = filter ??
+      final initialType =
+          filter ??
           (widget.types != null && widget.types!.isNotEmpty
               ? widget.types!.first
               : null);
@@ -228,6 +250,8 @@ class _CompactAppBar extends StatelessWidget {
     required this.onScan,
     required this.onToggleLayout,
     required this.grid,
+    required this.sort,
+    required this.onSort,
   });
 
   final String title;
@@ -238,6 +262,8 @@ class _CompactAppBar extends StatelessWidget {
   final VoidCallback onScan;
   final VoidCallback onToggleLayout;
   final bool grid;
+  final _SortMode sort;
+  final ValueChanged<_SortMode> onSort;
 
   @override
   Widget build(BuildContext context) {
@@ -269,23 +295,51 @@ class _CompactAppBar extends StatelessWidget {
                   style: AppText.headlineSmall.copyWith(color: c.onSurface),
                 ),
               ),
+              PopupMenuButton<_SortMode>(
+                tooltip: AppStrings.of(context).sortBy,
+                icon: const Icon(Icons.sort_rounded),
+                initialValue: sort,
+                onSelected: onSort,
+                itemBuilder: (context) {
+                  final s = AppStrings.of(context);
+                  return [
+                    PopupMenuItem(
+                      value: _SortMode.newest,
+                      child: Text(s.sortNewest),
+                    ),
+                    PopupMenuItem(
+                      value: _SortMode.expiry,
+                      child: Text(s.sortExpiry),
+                    ),
+                    PopupMenuItem(
+                      value: _SortMode.name,
+                      child: Text(s.sortName),
+                    ),
+                  ];
+                },
+              ),
               IconButton(
                 icon: Icon(grid ? Icons.view_list : Icons.grid_view),
+                tooltip: AppStrings.of(context).toggleView,
                 onPressed: onToggleLayout,
               ),
               IconButton(
                 icon: const Icon(Icons.document_scanner_outlined),
-                tooltip: AppStrings.of(context).isRtl ? 'مسح' : 'Scan card',
+                tooltip: AppStrings.of(context).scanCard,
                 onPressed: onScan,
               ),
-              IconButton(icon: const Icon(Icons.add), onPressed: onAdd),
+              IconButton(
+                icon: const Icon(Icons.add),
+                tooltip: AppStrings.of(context).addDocument,
+                onPressed: onAdd,
+              ),
             ],
           ),
           const SizedBox(height: AppMetrics.gutterSm),
           TextField(
             onChanged: onQueryChanged,
             decoration: InputDecoration(
-              hintText: AppStrings.of(context).isRtl ? 'بحث' : 'Search',
+              hintText: AppStrings.of(context).searchHint,
               prefixIcon: const Icon(Icons.search),
               isDense: true,
             ),
@@ -300,6 +354,7 @@ class _BackButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return IconButton(
+      tooltip: AppStrings.of(context).back,
       icon: Icon(
         AppStrings.of(context).isRtl ? Icons.arrow_forward : Icons.arrow_back,
       ),

@@ -126,6 +126,22 @@ class AppStrings {
     required this.gallery,
     required this.scanCard,
     required this.expiringSoonLabel,
+    required this.searchHint,
+    required this.allLabel,
+    required this.noResultsTitle,
+    required this.noResultsDesc,
+    required this.copyDocumentNumber,
+    required this.documentNumberCopied,
+    required this.sortBy,
+    required this.sortNewest,
+    required this.sortExpiry,
+    required this.sortName,
+    required this.searchLabel,
+    required this.toggleView,
+    required this.showWalletId,
+    required this.hideWalletId,
+    required this.developerTitle,
+    required this.developerDesc,
   });
 
   final bool isRtl;
@@ -249,6 +265,22 @@ class AppStrings {
   final String gallery;
   final String scanCard;
   final String expiringSoonLabel;
+  final String searchHint;
+  final String allLabel;
+  final String noResultsTitle;
+  final String noResultsDesc;
+  final String copyDocumentNumber;
+  final String documentNumberCopied;
+  final String sortBy;
+  final String sortNewest;
+  final String sortExpiry;
+  final String sortName;
+  final String searchLabel;
+  final String toggleView;
+  final String showWalletId;
+  final String hideWalletId;
+  final String developerTitle;
+  final String developerDesc;
 
   /// Returns the strings for the active app language.
   static AppStrings of(BuildContext context) {
@@ -402,6 +434,22 @@ class AppStrings {
     gallery: 'معرض الصور',
     scanCard: 'مسح بطاقة',
     expiringSoonLabel: 'قريبة الانتهاء',
+    searchHint: 'بحث',
+    allLabel: 'الكل',
+    noResultsTitle: 'لا توجد نتائج',
+    noResultsDesc: 'جرب كلمة بحث أخرى أو غيّر الفئة.',
+    copyDocumentNumber: 'نسخ رقم الوثيقة',
+    documentNumberCopied: 'تم نسخ رقم الوثيقة',
+    sortBy: 'ترتيب حسب',
+    sortNewest: 'الأحدث',
+    sortExpiry: 'تاريخ الانتهاء',
+    sortName: 'الاسم',
+    searchLabel: 'بحث',
+    toggleView: 'تغيير طريقة العرض',
+    showWalletId: 'إظهار الرقم',
+    hideWalletId: 'إخفاء الرقم',
+    developerTitle: 'المطور',
+    developerDesc: 'Awash Dev Solution PLC\nلإنشاء تطبيق مشابه أو متقدم، اتصل على 0987025788 أو زر portfolios.pro.et',
     expiredSection: 'منتهية',
     soonSection: 'قريبة الانتهاء (تنبيه مسبق)',
     noNotificationsTitle: 'لا توجد تنبيهات',
@@ -529,6 +577,22 @@ class AppStrings {
     gallery: 'Gallery',
     scanCard: 'Scan card',
     expiringSoonLabel: 'Expiring soon',
+    searchHint: 'Search',
+    allLabel: 'All',
+    noResultsTitle: 'No results',
+    noResultsDesc: 'Try another search term or category.',
+    copyDocumentNumber: 'Copy document number',
+    documentNumberCopied: 'Document number copied',
+    sortBy: 'Sort by',
+    sortNewest: 'Newest',
+    sortExpiry: 'Expiry date',
+    sortName: 'Name',
+    searchLabel: 'Search',
+    toggleView: 'Change view',
+    showWalletId: 'Show ID',
+    hideWalletId: 'Hide ID',
+    developerTitle: 'Developer',
+    developerDesc: 'Awash Dev Solution PLC\nTo create a similar or advanced app, call 0987025788 or visit portfolios.pro.et',
     expiredSection: 'Expired',
     soonSection: 'Expiring soon (pre-notification)',
     noNotificationsTitle: 'No notifications',

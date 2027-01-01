@@ -6,6 +6,7 @@ import '../models/document.dart';
 import '../state/app_settings.dart';
 import '../state/repository_scope.dart';
 import '../theme/app_theme.dart';
+import '../widgets/expiry_report.dart';
 import '../widgets/wallet_bottom_nav.dart';
 import 'documents_screen.dart';
 import 'home_screen.dart';
@@ -29,6 +30,8 @@ class _AppShellState extends State<AppShell>
   static const _profileTab = 4;
 
   int _index = 0;
+  AlertFilter _alertFilter = AlertFilter.all;
+  int _alertFilterRequest = 0;
   String? _reminderKey;
   bool _notifiedThisSession = false;
 
@@ -111,6 +114,18 @@ class _AppShellState extends State<AppShell>
     _tabAnim.forward(from: 0);
   }
 
+  /// Opens the Alerts tab with the given filter, for example from a Home
+  /// stat card.
+  void _openAlerts(AlertFilter filter) {
+    final changed = filter != _alertFilter || _index != _notificationsTab;
+    setState(() {
+      _alertFilter = filter;
+      _alertFilterRequest++;
+      _index = _notificationsTab;
+    });
+    if (changed) _tabAnim.forward(from: 0);
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
@@ -133,6 +148,8 @@ class _AppShellState extends State<AppShell>
                       onOpenCards: () => _setIndex(_cardsTab),
                       onOpenTravel: () => _setIndex(_travelTab),
                       onOpenNotifications: () => _setIndex(_notificationsTab),
+                      onOpenExpiring: () => _openAlerts(AlertFilter.soon),
+                      onOpenExpired: () => _openAlerts(AlertFilter.expired),
                     ),
                     DocumentsScreen(
                       key: const ValueKey('tab-cards'),
@@ -145,8 +162,10 @@ class _AppShellState extends State<AppShell>
                       types: const [DocumentType.passport, DocumentType.visa],
                       embedded: true,
                     ),
-                    const NotificationsScreen(
-                      key: ValueKey('tab-notifications'),
+                    NotificationsScreen(
+                      key: const ValueKey('tab-notifications'),
+                      initialFilter: _alertFilter,
+                      filterRequest: _alertFilterRequest,
                     ),
                     const ProfileScreen(key: ValueKey('tab-profile')),
                   ],

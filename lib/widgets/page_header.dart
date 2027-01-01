@@ -4,7 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../localization/app_strings.dart';
 import '../theme/app_theme.dart';
 
-/// Emerald page header with an optional back button and trailing actions.
+/// Surface page header with an optional back button and trailing actions.
+/// Matches the compact headers used by the tab screens.
 class WalletPageHeader extends StatelessWidget {
   const WalletPageHeader({
     super.key,
@@ -30,17 +31,19 @@ class WalletPageHeader extends StatelessWidget {
         children: [
           Positioned.fill(
             child: AnnotatedRegion<SystemUiOverlayStyle>(
-              value: const SystemUiOverlayStyle(
+              value: SystemUiOverlayStyle(
                 statusBarColor: Colors.transparent,
-                statusBarIconBrightness: Brightness.dark,
-                statusBarBrightness: Brightness.light,
+                statusBarIconBrightness: c.isDark
+                    ? Brightness.light
+                    : Brightness.dark,
+                statusBarBrightness: c.isDark
+                    ? Brightness.dark
+                    : Brightness.light,
               ),
               child: Container(
                 decoration: BoxDecoration(
-                  color: c.primaryContainer,
-                  borderRadius: const BorderRadius.vertical(
-                    bottom: Radius.circular(AppMetrics.section),
-                  ),
+                  color: c.surface,
+                  border: Border(bottom: BorderSide(color: c.outlineVariant)),
                 ),
               ),
             ),
@@ -62,8 +65,6 @@ class WalletPageHeader extends StatelessWidget {
                             : Icons.arrow_back,
                         tooltip: AppStrings.of(context).back,
                         onTap: onBack!,
-                        background: c.surface,
-                        foreground: c.onSurface,
                       ),
                       const SizedBox(width: AppMetrics.gutterMd),
                     ],
@@ -75,8 +76,8 @@ class WalletPageHeader extends StatelessWidget {
                             : TextAlign.start,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppText.headlineMedium.copyWith(
-                          color: c.onPrimaryContainer,
+                        style: AppText.headlineSmall.copyWith(
+                          color: c.onSurface,
                         ),
                       ),
                     ),
@@ -102,22 +103,19 @@ class _HeaderButton extends StatelessWidget {
     required this.icon,
     required this.tooltip,
     required this.onTap,
-    required this.background,
-    required this.foreground,
   });
 
   final IconData icon;
   final String tooltip;
   final VoidCallback onTap;
-  final Color background;
-  final Color foreground;
 
   @override
   Widget build(BuildContext context) {
+    final c = WalletColors.of(context);
     return Tooltip(
       message: tooltip,
       child: Material(
-        color: background,
+        color: c.surfaceContainerHigh,
         shape: const CircleBorder(),
         child: InkWell(
           customBorder: const CircleBorder(),
@@ -125,7 +123,7 @@ class _HeaderButton extends StatelessWidget {
           child: SizedBox(
             width: 36,
             height: 36,
-            child: Icon(icon, size: 20, color: foreground),
+            child: Icon(icon, size: 20, color: c.onSurface),
           ),
         ),
       ),
@@ -140,27 +138,14 @@ class WalletHeaderAction extends StatelessWidget {
     required this.icon,
     required this.tooltip,
     required this.onTap,
-    this.light = true,
   });
 
   final IconData icon;
   final String tooltip;
   final VoidCallback onTap;
 
-  /// Light icon on the emerald header (true) or dark icon on a light circle.
-  final bool light;
-
   @override
   Widget build(BuildContext context) {
-    final c = WalletColors.of(context);
-    return _HeaderButton(
-      icon: icon,
-      tooltip: tooltip,
-      onTap: onTap,
-      background: light
-          ? c.onPrimaryContainer.withValues(alpha: 0.12)
-          : c.surface,
-      foreground: light ? c.onPrimaryContainer : c.onSurface,
-    );
+    return _HeaderButton(icon: icon, tooltip: tooltip, onTap: onTap);
   }
 }

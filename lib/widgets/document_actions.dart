@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../localization/app_strings.dart';
@@ -37,9 +38,10 @@ Future<bool> openDocumentImages(
   return true;
 }
 
-enum _DocumentAction { edit, delete }
+enum _DocumentAction { edit, copyNumber, delete }
 
-/// Long-press menu for a document: edit or delete. There is no details page.
+/// Long-press menu for a document: copy number, edit or delete. There is no
+/// details page.
 Future<void> showDocumentActions(
   BuildContext context,
   DocumentRecord doc,
@@ -67,6 +69,17 @@ Future<void> showDocumentActions(
               onTap: () => Navigator.of(sheetContext).pop(_DocumentAction.edit),
             ),
             ListTile(
+              leading: Icon(Icons.copy_rounded, color: sheetColors.primary),
+              title: Text(
+                s.copyDocumentNumber,
+                style: AppText.labelLarge.copyWith(
+                  color: sheetColors.onSurface,
+                ),
+              ),
+              onTap: () =>
+                  Navigator.of(sheetContext).pop(_DocumentAction.copyNumber),
+            ),
+            ListTile(
               leading: Icon(Icons.delete_outline, color: sheetColors.error),
               title: Text(
                 s.deleteDocument,
@@ -87,6 +100,12 @@ Future<void> showDocumentActions(
         builder: (_) => DocumentEditorScreen(initial: doc),
       ),
     );
+  } else if (action == _DocumentAction.copyNumber) {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    await Clipboard.setData(ClipboardData(text: doc.documentNumber.trim()));
+    messenger
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(s.documentNumberCopied)));
   } else if (action == _DocumentAction.delete) {
     await deleteDocument(context, doc);
   }

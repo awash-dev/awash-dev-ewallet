@@ -7,6 +7,7 @@ import '../state/repository_scope.dart';
 import '../theme/app_theme.dart';
 import '../widgets/document_card.dart';
 import '../widgets/image_picker_sheet.dart';
+import '../widgets/page_header.dart';
 import '../widgets/settings_sheet.dart';
 import '../widgets/vault_image.dart';
 import 'documents_screen.dart';
@@ -88,134 +89,127 @@ class _ProfileScreenState extends State<ProfileScreen> {
             constraints: const BoxConstraints(
               maxWidth: AppMetrics.maxContentWidth,
             ),
-            child: SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(
-                AppMetrics.pageMargin,
-                AppMetrics.gutterMd,
-                AppMetrics.pageMargin,
-                MediaQuery.paddingOf(context).bottom + 110,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _ProfileHeader(onSettings: () => showSettingsSheet(context)),
-                  const SizedBox(height: AppMetrics.gutterMd),
-                  _HeroCard(
-                    walletVisible: _walletVisible,
-                    onToggleWallet: () =>
-                        setState(() => _walletVisible = !_walletVisible),
-                    onCopy: _copyWalletId,
-                    onEditPhoto: _pickPhoto,
-                    onEditInfo: () => _showEditProfile(context),
-                  ),
-                  const SizedBox(height: AppMetrics.gutterLg),
-                  _StatsRow(
-                    total: repo.documents.length,
-                    expiring: repo.expiringSoon().length,
-                    expired: repo.expired().length,
-                  ),
-                  const SizedBox(height: AppMetrics.gutterMd),
-                  _QuickActions(
-                    onEdit: () => _showEditProfile(context),
-                    onSettings: () => showSettingsSheet(context),
-                    onBackup: () => showSettingsSheet(context),
-                  ),
-                  const SizedBox(height: AppMetrics.gutterLg),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          s.personalInfo,
-                          style: AppText.headlineSmall.copyWith(
-                            color: c.onSurface,
-                          ),
+            child: Column(
+              children: [
+                WalletPageHeader(
+                  title: s.myProfile,
+                  actions: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppMetrics.gutterSm,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: c.primaryContainer,
+                        borderRadius: BorderRadius.circular(
+                          AppMetrics.radiusFull,
                         ),
                       ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppMetrics.gutterSm,
-                          vertical: 4,
+                      child: Text(
+                        'Awash Dev',
+                        style: AppText.labelSmall.copyWith(
+                          color: c.onPrimaryContainer,
                         ),
-                        decoration: BoxDecoration(
-                          color: c.primary.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(
-                            AppMetrics.radiusFull,
-                          ),
-                        ),
-                        child: Text(
-                          s.docsCount(repo.documents.length),
-                          style: AppText.labelSmall.copyWith(color: c.primary),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppMetrics.gutterSm),
-                  for (final type in DocumentType.values) ...[
-                    DocumentListTile(
-                      icon: docStyleFor(type).icon,
-                      color: docStyleFor(type).accent,
-                      title: s.typeLabel(type.name),
-                      subtitle: s.docsCount(repo.documentsOf([type]).length),
-                      onTap: () => _openDocuments(
-                        types: [type],
-                        title: s.typeLabel(type.name),
                       ),
                     ),
-                    const SizedBox(height: AppMetrics.gutterSm),
+                    WalletHeaderAction(
+                      icon: Icons.settings_outlined,
+                      tooltip: s.settings,
+                      onTap: () => showSettingsSheet(context),
+                    ),
                   ],
-                  const SizedBox(height: AppMetrics.gutterMd),
-                  _DeveloperCard(isRtl: s.isRtl),
-                ],
-              ),
+                ),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: EdgeInsets.fromLTRB(
+                      AppMetrics.pageMargin,
+                      AppMetrics.gutterMd,
+                      AppMetrics.pageMargin,
+                      MediaQuery.paddingOf(context).bottom + 110,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _HeroCard(
+                          walletVisible: _walletVisible,
+                          onToggleWallet: () =>
+                              setState(() => _walletVisible = !_walletVisible),
+                          onCopy: _copyWalletId,
+                          onEditPhoto: _pickPhoto,
+                          onEditInfo: () => _showEditProfile(context),
+                        ),
+                        const SizedBox(height: AppMetrics.gutterLg),
+                        _StatsRow(
+                          total: repo.documents.length,
+                          expiring: repo.expiringSoon().length,
+                          expired: repo.expired().length,
+                        ),
+                        const SizedBox(height: AppMetrics.gutterMd),
+                        _QuickActions(
+                          onEdit: () => _showEditProfile(context),
+                          onSettings: () => showSettingsSheet(context),
+                          onBackup: () => showSettingsSheet(context),
+                        ),
+                        const SizedBox(height: AppMetrics.gutterLg),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                s.personalInfo,
+                                style: AppText.headlineSmall.copyWith(
+                                  color: c.onSurface,
+                                ),
+                              ),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppMetrics.gutterSm,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: c.primary.withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(
+                                  AppMetrics.radiusFull,
+                                ),
+                              ),
+                              child: Text(
+                                s.docsCount(repo.documents.length),
+                                style: AppText.labelSmall.copyWith(
+                                  color: c.primary,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: AppMetrics.gutterSm),
+                        for (final type in DocumentType.values) ...[
+                          DocumentListTile(
+                            icon: docStyleFor(type).icon,
+                            color: docStyleFor(type).accent,
+                            title: s.typeLabel(type.name),
+                            subtitle: s.docsCount(
+                              repo.documentsOf([type]).length,
+                            ),
+                            onTap: () => _openDocuments(
+                              types: [type],
+                              title: s.typeLabel(type.name),
+                            ),
+                          ),
+                          const SizedBox(height: AppMetrics.gutterSm),
+                        ],
+                        const SizedBox(height: AppMetrics.gutterMd),
+                        _DeveloperCard(
+                          title: s.developerTitle,
+                          desc: s.developerDesc,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _ProfileHeader extends StatelessWidget {
-  const _ProfileHeader({required this.onSettings});
-
-  final VoidCallback onSettings;
-
-  @override
-  Widget build(BuildContext context) {
-    final s = AppStrings.of(context);
-    final c = WalletColors.of(context);
-    final top = MediaQuery.paddingOf(context).top;
-    return Padding(
-      padding: EdgeInsets.only(top: top + AppMetrics.gutterSm),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              s.myProfile,
-              style: AppText.headlineMedium.copyWith(color: c.onSurface),
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppMetrics.gutterSm,
-              vertical: 4,
-            ),
-            decoration: BoxDecoration(
-              color: c.primaryContainer,
-              borderRadius: BorderRadius.circular(AppMetrics.radiusFull),
-            ),
-            child: Text(
-              'Awash Dev',
-              style: AppText.labelSmall.copyWith(color: c.onPrimaryContainer),
-            ),
-          ),
-          const SizedBox(width: AppMetrics.gutterSm),
-          IconButton(
-            tooltip: s.settings,
-            onPressed: onSettings,
-            icon: Icon(Icons.settings_outlined, color: c.onSurface),
-          ),
-        ],
       ),
     );
   }
@@ -402,12 +396,8 @@ class _HeroCard extends StatelessWidget {
                             ? Icons.visibility_off_rounded
                             : Icons.visibility_rounded,
                         label: walletVisible
-                            ? (AppStrings.of(context).isRtl
-                                  ? 'إخفاء الرقم'
-                                  : 'Hide ID')
-                            : (AppStrings.of(context).isRtl
-                                  ? 'إظهار الرقم'
-                                  : 'Show ID'),
+                            ? AppStrings.of(context).hideWalletId
+                            : AppStrings.of(context).showWalletId,
                         onTap: onToggleWallet,
                       ),
                     ),
@@ -780,9 +770,10 @@ class _DialogField extends StatelessWidget {
 }
 
 class _DeveloperCard extends StatelessWidget {
-  const _DeveloperCard({required this.isRtl});
+  const _DeveloperCard({required this.title, required this.desc});
 
-  final bool isRtl;
+  final String title;
+  final String desc;
 
   @override
   Widget build(BuildContext context) {
@@ -812,14 +803,12 @@ class _DeveloperCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  isRtl ? 'المطور' : 'Developer',
+                  title,
                   style: AppText.titleMedium.copyWith(color: c.onCard),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  isRtl
-                      ? 'Awash Dev Solution PLC\nلإنشاء تطبيق مشابه أو متقدم، اتصل على 0987025788 أو زر portfolios.pro.et'
-                      : 'Awash Dev Solution PLC\nTo create a similar or advanced app, call 0987025788 or visit portfolios.pro.et',
+                  desc,
                   style: AppText.labelSmall.copyWith(color: c.onSurfaceVariant),
                 ),
               ],

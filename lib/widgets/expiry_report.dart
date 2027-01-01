@@ -5,6 +5,7 @@ import '../models/document.dart';
 import '../state/repository_scope.dart';
 import '../theme/app_theme.dart';
 import 'document_card.dart';
+import 'wallet_shared.dart';
 
 /// Filter for the alerts list.
 enum AlertFilter { all, expired, soon }
@@ -328,7 +329,11 @@ class _ExpiryRow extends StatelessWidget {
                   ],
                 ),
               ),
-              Icon(Icons.chevron_right, size: 20, color: c.onSurfaceVariant),
+              Icon(
+                forwardChevron(context),
+                size: 20,
+                color: c.onSurfaceVariant,
+              ),
             ],
           ),
         ),

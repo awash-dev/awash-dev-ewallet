@@ -5,19 +5,40 @@ import '../models/document.dart';
 import '../state/repository_scope.dart';
 import '../theme/app_theme.dart';
 import '../widgets/document_actions.dart';
+import '../widgets/document_card.dart';
 import '../widgets/expiry_report.dart';
 import '../widgets/page_header.dart';
 
 /// Notifications tab: expiry alerts with filter chips and clear action.
 class NotificationsScreen extends StatefulWidget {
-  const NotificationsScreen({super.key});
+  const NotificationsScreen({
+    super.key,
+    this.initialFilter,
+    this.filterRequest = 0,
+  });
+
+  /// Filter requested by another screen, for example a Home stat card.
+  /// When [filterRequest] changes, the active filter updates to match.
+  final AlertFilter? initialFilter;
+
+  /// Counter that changes each time another screen asks for a filter.
+  final int filterRequest;
 
   @override
   State<NotificationsScreen> createState() => _NotificationsScreenState();
 }
 
 class _NotificationsScreenState extends State<NotificationsScreen> {
-  AlertFilter _filter = AlertFilter.all;
+  late AlertFilter _filter = widget.initialFilter ?? AlertFilter.all;
+
+  @override
+  void didUpdateWidget(covariant NotificationsScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final requested = widget.initialFilter;
+    if (requested != null && widget.filterRequest != oldWidget.filterRequest) {
+      _filter = requested;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -103,9 +124,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   Future<void> _open(BuildContext context, DocumentRecord doc) async {
     final opened = await openDocumentImages(context, doc);
     if (!opened && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppStrings.of(context).noImageStored)),
-      );
+      ScaffoldMessenger.maybeOf(context)
+        ?..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text(AppStrings.of(context).noImageStored)),
+        );
     }
   }
 
@@ -132,7 +155,7 @@ class _FilterBar extends StatelessWidget {
     final s = AppStrings.of(context);
     final c = WalletColors.of(context);
     final items = [
-      (AlertFilter.all, s.isRtl ? 'الكل' : 'All', expiredCount + soonCount),
+      (AlertFilter.all, s.allLabel, expiredCount + soonCount),
       (AlertFilter.expired, s.expiredSection, expiredCount),
       (AlertFilter.soon, s.expiringSoonLabel, soonCount),
     ];
@@ -232,51 +255,12 @@ class _AlertsEmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
-    final c = WalletColors.of(context);
-    return Container(
-      margin: const EdgeInsets.only(top: AppMetrics.gutterLg),
-      padding: const EdgeInsets.all(AppMetrics.gutterXl),
-      decoration: BoxDecoration(
-        color: c.card,
-        borderRadius: BorderRadius.circular(AppMetrics.radiusXl),
-        border: Border.all(color: c.outlineVariant),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 78,
-            height: 78,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  c.primary.withValues(alpha: 0.18),
-                  c.primaryContainer.withValues(alpha: 0.4),
-                ],
-              ),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.notifications_off_outlined,
-              size: 36,
-              color: c.primary,
-            ),
-          ),
-          const SizedBox(height: AppMetrics.gutterLg),
-          Text(
-            s.noNotificationsTitle,
-            textAlign: TextAlign.center,
-            style: AppText.titleMedium.copyWith(color: c.onCard),
-          ),
-          const SizedBox(height: AppMetrics.gutterSm),
-          Text(
-            s.noNotificationsDesc,
-            textAlign: TextAlign.center,
-            style: AppText.bodySmall.copyWith(color: c.onSurfaceVariant),
-          ),
-        ],
+    return Padding(
+      padding: const EdgeInsets.only(top: AppMetrics.gutterLg),
+      child: WalletEmptyState(
+        icon: Icons.notifications_off_outlined,
+        title: s.noNotificationsTitle,
+        description: s.noNotificationsDesc,
       ),
     );
   }
