@@ -80,14 +80,32 @@ Future<void> importBackupFlow(BuildContext context) async {
         final c = WalletColors.of(dialogContext);
         return AlertDialog(
           backgroundColor: c.surfaceContainerHigh,
-          title: Text(s.importConfirmTitle),
+          title: Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: c.primary.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(AppMetrics.radiusSm),
+                ),
+                child: Icon(
+                  Icons.download_for_offline_outlined,
+                  size: 20,
+                  color: c.primary,
+                ),
+              ),
+              const SizedBox(width: AppMetrics.gutterSm),
+              Expanded(child: Text(s.importConfirmTitle)),
+            ],
+          ),
           content: Text(s.importConfirm),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
               child: Text(s.cancel),
             ),
-            TextButton(
+            FilledButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
               child: Text(s.importBackup),
             ),
@@ -139,7 +157,21 @@ Future<String?> _askPassword(
       final c = WalletColors.of(dialogContext);
       return AlertDialog(
         backgroundColor: c.surfaceContainerHigh,
-        title: Text(title),
+        title: Row(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: c.primary.withValues(alpha: 0.16),
+                borderRadius: BorderRadius.circular(AppMetrics.radiusSm),
+              ),
+              child: Icon(Icons.lock_outline, size: 20, color: c.primary),
+            ),
+            const SizedBox(width: AppMetrics.gutterSm),
+            Expanded(child: Text(title)),
+          ],
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -174,8 +206,9 @@ Future<String?> _askPassword(
             onPressed: () => Navigator.of(dialogContext).pop(),
             child: Text(s.cancel),
           ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(controller.text),
+          FilledButton(
+            onPressed: () =>
+                Navigator.of(dialogContext).pop(controller.text),
             child: Text(s.done),
           ),
         ],

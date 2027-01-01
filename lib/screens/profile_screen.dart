@@ -437,7 +437,21 @@ class _EditProfileDialogState extends State<_EditProfileDialog> {
     return AlertDialog(
       backgroundColor: c.surfaceContainerHigh,
       scrollable: true,
-      title: Text(s.editProfile),
+      title: Row(
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: c.primary.withValues(alpha: 0.16),
+              borderRadius: BorderRadius.circular(AppMetrics.radiusSm),
+            ),
+            child: Icon(Icons.edit_outlined, size: 20, color: c.primary),
+          ),
+          const SizedBox(width: AppMetrics.gutterSm),
+          Expanded(child: Text(s.editProfile)),
+        ],
+      ),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -469,7 +483,7 @@ class _EditProfileDialogState extends State<_EditProfileDialog> {
           onPressed: _saving ? null : () => Navigator.of(context).pop(false),
           child: Text(s.cancel),
         ),
-        TextButton(
+        FilledButton(
           onPressed: _saving ? null : () => _save(s.requiredField),
           child: Text(s.save),
         ),

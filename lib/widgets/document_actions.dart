@@ -102,16 +102,33 @@ Future<void> deleteDocument(BuildContext context, DocumentRecord doc) async {
       final c = WalletColors.of(dialogContext);
       return AlertDialog(
         backgroundColor: c.surfaceContainerHigh,
-        title: Text(s.deleteDocument),
+        title: Row(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: c.error.withValues(alpha: 0.16),
+                borderRadius: BorderRadius.circular(AppMetrics.radiusSm),
+              ),
+              child: Icon(Icons.delete_outline, size: 20, color: c.error),
+            ),
+            const SizedBox(width: AppMetrics.gutterSm),
+            Expanded(child: Text(s.deleteDocument)),
+          ],
+        ),
         content: Text(s.deleteConfirm),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
             child: Text(s.cancel),
           ),
-          TextButton(
+          FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            style: TextButton.styleFrom(foregroundColor: c.error),
+            style: FilledButton.styleFrom(
+              backgroundColor: c.error,
+              foregroundColor: c.onError,
+            ),
             child: Text(s.delete),
           ),
         ],
