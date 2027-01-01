@@ -8,17 +8,25 @@ import '../widgets/document_actions.dart';
 import '../widgets/expiry_report.dart';
 import '../widgets/page_header.dart';
 
-/// Notifications tab: expiry report for expired documents and
-/// pre-notification for documents that expire soon.
-class NotificationsScreen extends StatelessWidget {
+/// Notifications tab: expiry alerts with filter chips and clear action.
+class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
+
+  @override
+  State<NotificationsScreen> createState() => _NotificationsScreenState();
+}
+
+class _NotificationsScreenState extends State<NotificationsScreen> {
+  AlertFilter _filter = AlertFilter.all;
 
   @override
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
     final repo = RepositoryScope.of(context);
     final c = WalletColors.of(context);
-    final empty = repo.expired().isEmpty && repo.expiringSoon().isEmpty;
+    final expired = repo.expired();
+    final soon = repo.expiringSoon();
+    final empty = expired.isEmpty && soon.isEmpty;
     return Scaffold(
       backgroundColor: c.surface,
       body: SafeArea(
@@ -52,11 +60,25 @@ class NotificationsScreen extends StatelessWidget {
                       MediaQuery.paddingOf(context).bottom + 120,
                     ),
                     child: empty
-                        ? _AlertsEmptyState()
-                        : ExpiryReport(
-                            onOpen: (doc) => _open(context, doc),
-                            onOpenLongPress: (doc) =>
-                                _openDetails(context, doc),
+                        ? const _AlertsEmptyState()
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _FilterBar(
+                                filter: _filter,
+                                expiredCount: expired.length,
+                                soonCount: soon.length,
+                                onChanged: (value) =>
+                                    setState(() => _filter = value),
+                              ),
+                              const SizedBox(height: AppMetrics.gutterMd),
+                              ExpiryReport(
+                                filter: _filter,
+                                onOpen: (doc) => _open(context, doc),
+                                onOpenLongPress: (doc) =>
+                                    _openDetails(context, doc),
+                              ),
+                            ],
                           ),
                   ),
                 ),
@@ -92,7 +114,121 @@ class NotificationsScreen extends StatelessWidget {
   }
 }
 
+class _FilterBar extends StatelessWidget {
+  const _FilterBar({
+    required this.filter,
+    required this.expiredCount,
+    required this.soonCount,
+    required this.onChanged,
+  });
+
+  final AlertFilter filter;
+  final int expiredCount;
+  final int soonCount;
+  final ValueChanged<AlertFilter> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    final c = WalletColors.of(context);
+    final items = [
+      (AlertFilter.all, s.isRtl ? 'الكل' : 'All', expiredCount + soonCount),
+      (AlertFilter.expired, s.expiredSection, expiredCount),
+      (AlertFilter.soon, s.expiringSoonLabel, soonCount),
+    ];
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          for (final item in items) ...[
+            _FilterChip(
+              label: item.$2,
+              count: item.$3,
+              selected: filter == item.$1,
+              color: item.$1 == AlertFilter.expired
+                  ? c.error
+                  : item.$1 == AlertFilter.soon
+                  ? c.tertiary
+                  : c.primary,
+              onTap: () => onChanged(item.$1),
+            ),
+            const SizedBox(width: AppMetrics.gutterSm),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _FilterChip extends StatelessWidget {
+  const _FilterChip({
+    required this.label,
+    required this.count,
+    required this.selected,
+    required this.color,
+    required this.onTap,
+  });
+
+  final String label;
+  final int count;
+  final bool selected;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = WalletColors.of(context);
+    return Material(
+      color: selected ? color : c.card,
+      borderRadius: BorderRadius.circular(AppMetrics.radiusFull),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppMetrics.radiusFull),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppMetrics.gutterMd,
+            vertical: AppMetrics.gutterSm,
+          ),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppMetrics.radiusFull),
+            border: Border.all(color: selected ? color : c.outlineVariant),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                label,
+                style: AppText.labelMedium.copyWith(
+                  color: selected ? Colors.white : c.onSurface,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                decoration: BoxDecoration(
+                  color: selected
+                      ? Colors.white.withValues(alpha: 0.25)
+                      : color.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(AppMetrics.radiusFull),
+                ),
+                child: Text(
+                  '$count',
+                  style: AppText.labelSmall.copyWith(
+                    color: selected ? Colors.white : color,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _AlertsEmptyState extends StatelessWidget {
+  const _AlertsEmptyState();
+
   @override
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
@@ -109,8 +245,8 @@ class _AlertsEmptyState extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 72,
-            height: 72,
+            width: 78,
+            height: 78,
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
@@ -120,11 +256,11 @@ class _AlertsEmptyState extends StatelessWidget {
                   c.primaryContainer.withValues(alpha: 0.4),
                 ],
               ),
-              borderRadius: BorderRadius.circular(AppMetrics.radiusXl),
+              shape: BoxShape.circle,
             ),
             child: Icon(
               Icons.notifications_off_outlined,
-              size: 34,
+              size: 36,
               color: c.primary,
             ),
           ),

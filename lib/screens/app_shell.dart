@@ -24,6 +24,7 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell>
     with SingleTickerProviderStateMixin {
   static const _cardsTab = 1;
+  static const _travelTab = 2;
   static const _notificationsTab = 3;
   static const _profileTab = 4;
 
@@ -113,6 +114,8 @@ class _AppShellState extends State<AppShell>
   @override
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
+    final repo = RepositoryScope.of(context);
+    final alertCount = repo.expired().length + repo.expiringSoon().length;
     return Scaffold(
       backgroundColor: WalletColors.of(context).surface,
       body: Stack(
@@ -128,6 +131,7 @@ class _AppShellState extends State<AppShell>
                     HomeScreen(
                       onOpenProfile: () => _setIndex(_profileTab),
                       onOpenCards: () => _setIndex(_cardsTab),
+                      onOpenTravel: () => _setIndex(_travelTab),
                       onOpenNotifications: () => _setIndex(_notificationsTab),
                     ),
                     DocumentsScreen(
@@ -154,7 +158,11 @@ class _AppShellState extends State<AppShell>
             left: 0,
             right: 0,
             bottom: 0,
-            child: WalletBottomNav(selectedIndex: _index, onTap: _setIndex),
+            child: WalletBottomNav(
+              selectedIndex: _index,
+              onTap: _setIndex,
+              alertCount: alertCount,
+            ),
           ),
         ],
       ),

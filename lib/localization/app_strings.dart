@@ -124,6 +124,8 @@ class AppStrings {
     required this.notificationsCleared,
     required this.camera,
     required this.gallery,
+    required this.scanCard,
+    required this.expiringSoonLabel,
   });
 
   final bool isRtl;
@@ -245,6 +247,8 @@ class AppStrings {
   final String notificationsCleared;
   final String camera;
   final String gallery;
+  final String scanCard;
+  final String expiringSoonLabel;
 
   /// Returns the strings for the active app language.
   static AppStrings of(BuildContext context) {
@@ -396,6 +400,8 @@ class AppStrings {
     notificationsCleared: 'تم مسح الإشعارات',
     camera: 'الكاميرا',
     gallery: 'معرض الصور',
+    scanCard: 'مسح بطاقة',
+    expiringSoonLabel: 'قريبة الانتهاء',
     expiredSection: 'منتهية',
     soonSection: 'قريبة الانتهاء (تنبيه مسبق)',
     noNotificationsTitle: 'لا توجد تنبيهات',
@@ -521,6 +527,8 @@ class AppStrings {
     notificationsCleared: 'Notifications cleared',
     camera: 'Camera',
     gallery: 'Gallery',
+    scanCard: 'Scan card',
+    expiringSoonLabel: 'Expiring soon',
     expiredSection: 'Expired',
     soonSection: 'Expiring soon (pre-notification)',
     noNotificationsTitle: 'No notifications',

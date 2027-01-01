@@ -6,30 +6,34 @@ import '../state/repository_scope.dart';
 import '../theme/app_theme.dart';
 import 'document_card.dart';
 
+/// Filter for the alerts list.
+enum AlertFilter { all, expired, soon }
+
 /// Expiry report shown in the Notifications tab and the reminders sheet.
-///
-/// Two groups:
-/// - Expired: documents that already ended. System notifications use only
-///   these documents.
-/// - Expiring soon: documents that end within 30 days. This is the in-app
-///   pre-notification report.
 class ExpiryReport extends StatelessWidget {
   const ExpiryReport({
     super.key,
     required this.onOpen,
     required this.onOpenLongPress,
+    this.filter = AlertFilter.all,
   });
 
   final ValueChanged<DocumentRecord> onOpen;
   final ValueChanged<DocumentRecord> onOpenLongPress;
+  final AlertFilter filter;
 
   @override
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
     final repo = RepositoryScope.of(context);
     final c = WalletColors.of(context);
-    final expired = repo.expired();
-    final soon = repo.expiringSoon();
+    final allExpired = repo.expired();
+    final allSoon = repo.expiringSoon();
+    final showExpired =
+        filter == AlertFilter.all || filter == AlertFilter.expired;
+    final showSoon = filter == AlertFilter.all || filter == AlertFilter.soon;
+    final expired = showExpired ? allExpired : const <DocumentRecord>[];
+    final soon = showSoon ? allSoon : const <DocumentRecord>[];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -37,21 +41,23 @@ class ExpiryReport extends StatelessWidget {
           children: [
             Expanded(
               child: _SummaryTile(
-                count: expired.length,
+                count: allExpired.length,
                 label: s.expiredSection,
-                icon: Icons.error_outline,
+                icon: Icons.error_outline_rounded,
                 color: c.error,
                 background: c.error.withValues(alpha: 0.12),
+                selected: filter == AlertFilter.expired,
               ),
             ),
             const SizedBox(width: AppMetrics.gutterMd),
             Expanded(
               child: _SummaryTile(
-                count: soon.length,
-                label: s.soonSection,
-                icon: Icons.schedule,
+                count: allSoon.length,
+                label: s.expiringSoonLabel,
+                icon: Icons.schedule_rounded,
                 color: c.tertiary,
                 background: c.tertiary.withValues(alpha: 0.14),
+                selected: filter == AlertFilter.soon,
               ),
             ),
           ],
@@ -64,16 +70,13 @@ class ExpiryReport extends StatelessWidget {
             color: c.error,
           ),
           const SizedBox(height: AppMetrics.gutterSm),
-          for (var i = 0; i < expired.length; i++) ...[
-            if (i > 0) const SizedBox(height: AppMetrics.gutterSm),
-            _ExpiryRow(
-              doc: expired[i],
-              icon: Icons.event_busy,
-              color: c.error,
-              onTap: () => onOpen(expired[i]),
-              onLongPress: () => onOpenLongPress(expired[i]),
-            ),
-          ],
+          _AlertGroup(
+            docs: expired,
+            icon: Icons.event_busy_rounded,
+            color: c.error,
+            onOpen: onOpen,
+            onOpenLongPress: onOpenLongPress,
+          ),
         ],
         if (soon.isNotEmpty) ...[
           const SizedBox(height: AppMetrics.gutterLg),
@@ -83,16 +86,13 @@ class ExpiryReport extends StatelessWidget {
             color: c.tertiary,
           ),
           const SizedBox(height: AppMetrics.gutterSm),
-          for (var i = 0; i < soon.length; i++) ...[
-            if (i > 0) const SizedBox(height: AppMetrics.gutterSm),
-            _ExpiryRow(
-              doc: soon[i],
-              icon: Icons.event,
-              color: c.tertiary,
-              onTap: () => onOpen(soon[i]),
-              onLongPress: () => onOpenLongPress(soon[i]),
-            ),
-          ],
+          _AlertGroup(
+            docs: soon,
+            icon: Icons.event_available_rounded,
+            color: c.tertiary,
+            onOpen: onOpen,
+            onOpenLongPress: onOpenLongPress,
+          ),
         ],
       ],
     );
@@ -106,6 +106,7 @@ class _SummaryTile extends StatelessWidget {
     required this.icon,
     required this.color,
     required this.background,
+    required this.selected,
   });
 
   final int count;
@@ -113,6 +114,7 @@ class _SummaryTile extends StatelessWidget {
   final IconData icon;
   final Color color;
   final Color background;
+  final bool selected;
 
   @override
   Widget build(BuildContext context) {
@@ -120,9 +122,12 @@ class _SummaryTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppMetrics.gutterMd),
       decoration: BoxDecoration(
-        color: c.card,
+        color: selected ? color.withValues(alpha: 0.10) : c.card,
         borderRadius: BorderRadius.circular(AppMetrics.radiusLg),
-        border: Border.all(color: c.outlineVariant),
+        border: Border.all(
+          color: selected ? color : c.outlineVariant,
+          width: selected ? 1.5 : 1,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -148,7 +153,7 @@ class _SummaryTile extends StatelessWidget {
           const SizedBox(height: AppMetrics.gutterSm),
           Text(
             label,
-            maxLines: 2,
+            maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: AppText.labelSmall.copyWith(color: c.onSurfaceVariant),
           ),
@@ -188,11 +193,63 @@ class _SectionTitle extends StatelessWidget {
             style: AppText.titleMedium.copyWith(color: c.onSurface),
           ),
         ),
-        Text(
-          '$count',
-          style: AppText.labelMedium.copyWith(color: c.onSurfaceVariant),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.14),
+            borderRadius: BorderRadius.circular(AppMetrics.radiusFull),
+          ),
+          child: Text(
+            '$count',
+            style: AppText.labelSmall.copyWith(color: color),
+          ),
         ),
       ],
+    );
+  }
+}
+
+class _AlertGroup extends StatelessWidget {
+  const _AlertGroup({
+    required this.docs,
+    required this.icon,
+    required this.color,
+    required this.onOpen,
+    required this.onOpenLongPress,
+  });
+
+  final List<DocumentRecord> docs;
+  final IconData icon;
+  final Color color;
+  final ValueChanged<DocumentRecord> onOpen;
+  final ValueChanged<DocumentRecord> onOpenLongPress;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: WalletColors.of(context).card,
+        borderRadius: BorderRadius.circular(AppMetrics.radiusLg),
+        border: Border.all(color: WalletColors.of(context).outlineVariant),
+      ),
+      child: Column(
+        children: [
+          for (var i = 0; i < docs.length; i++) ...[
+            if (i > 0)
+              Divider(
+                height: 1,
+                color: WalletColors.of(context).outlineVariant,
+              ),
+            _ExpiryRow(
+              doc: docs[i],
+              icon: icon,
+              color: color,
+              onTap: () => onOpen(docs[i]),
+              onLongPress: () => onOpenLongPress(docs[i]),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
@@ -215,16 +272,67 @@ class _ExpiryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
+    final c = WalletColors.of(context);
+    final style = docStyleFor(doc.type);
     final expiry = doc.expiryDate.isEmpty
         ? expiryLabel(doc, s)
         : '${doc.expiryDate} • ${expiryLabel(doc, s)}';
-    return DocumentListTile(
-      icon: icon,
-      color: color,
-      title: s.typeLabel(doc.type.name),
-      subtitle: expiry,
-      onTap: onTap,
-      onLongPress: onLongPress,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        onLongPress: onLongPress,
+        borderRadius: BorderRadius.circular(AppMetrics.radiusLg),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppMetrics.gutterMd,
+            vertical: AppMetrics.gutterSm,
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: style.background.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(AppMetrics.radiusSm),
+                ),
+                child: Icon(style.icon, size: 21, color: style.background),
+              ),
+              const SizedBox(width: AppMetrics.gutterMd),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      s.typeLabel(doc.type.name),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.titleMedium.copyWith(color: c.onCard),
+                    ),
+                    const SizedBox(height: 3),
+                    Row(
+                      children: [
+                        Icon(icon, size: 13, color: color),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            expiry,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.labelSmall.copyWith(color: color),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right, size: 20, color: c.onSurfaceVariant),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

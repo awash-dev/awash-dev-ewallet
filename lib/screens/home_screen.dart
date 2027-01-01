@@ -1,11 +1,10 @@
-import 'dart:async';
-
 import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/document_repository.dart';
 import '../localization/app_strings.dart';
 import '../models/document.dart';
-import '../data/document_repository.dart';
 import '../state/repository_scope.dart';
 import '../theme/app_theme.dart';
 import '../widgets/document_actions.dart';
@@ -15,17 +14,20 @@ import '../widgets/settings_sheet.dart';
 import '../widgets/vault_image.dart';
 import 'document_editor_screen.dart';
 
-/// Home screen of the Awash Dev eWallet: profile summary and recent documents.
+/// Home screen of the Awash Dev eWallet: profile summary, stats, recent
+/// documents and quick actions.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
     required this.onOpenProfile,
     required this.onOpenCards,
+    required this.onOpenTravel,
     required this.onOpenNotifications,
   });
 
   final VoidCallback onOpenProfile;
   final VoidCallback onOpenCards;
+  final VoidCallback onOpenTravel;
   final VoidCallback onOpenNotifications;
 
   @override
@@ -34,11 +36,6 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   bool _walletVisible = false;
-
-  @override
-  void dispose() {
-    super.dispose();
-  }
 
   Future<void> _copyWalletId() async {
     final repo = RepositoryScope.of(context);
@@ -81,15 +78,34 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  Future<void> _scanCard() async {
+    final s = AppStrings.of(context);
+    try {
+      final picked = await ImagePicker().pickImage(
+        source: ImageSource.camera,
+        maxWidth: 2000,
+        imageQuality: 85,
+      );
+      if (picked == null || !mounted) return;
+      final bytes = await picked.readAsBytes();
+      if (!mounted) return;
+      await Navigator.of(context).push<bool>(
+        MaterialPageRoute<bool>(
+          builder: (_) => DocumentEditorScreen(initialFrontBytes: bytes),
+        ),
+      );
+    } catch (_) {
+      if (mounted) _snack(s.pickImageFailed);
+    }
+  }
+
   Future<void> _showSearch() async {
     final repo = RepositoryScope.of(context);
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) {
-        return _SearchSheet(repo: repo);
-      },
+      builder: (context) => _SearchSheet(repo: repo),
     );
   }
 
@@ -99,6 +115,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final repo = RepositoryScope.of(context);
     final c = WalletColors.of(context);
     final docs = repo.documents;
+    final expired = repo.expired();
+    final soon = repo.expiringSoon();
     return Scaffold(
       backgroundColor: c.surface,
       body: SafeArea(
@@ -111,7 +129,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             child: Column(
               children: [
-                _AppBar(
+                _HomeAppBar(
                   onSearch: _showSearch,
                   onSettings: () => showSettingsSheet(context),
                   onNotifications: widget.onOpenNotifications,
@@ -123,7 +141,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       AppMetrics.pageMargin,
                       AppMetrics.gutterMd,
                       AppMetrics.pageMargin,
-                      MediaQuery.paddingOf(context).bottom + 100,
+                      MediaQuery.paddingOf(context).bottom + 110,
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -136,28 +154,25 @@ class _HomeScreenState extends State<HomeScreen> {
                           onEditPhoto: _pickProfilePhoto,
                           onTap: widget.onOpenProfile,
                         ),
+                        const SizedBox(height: AppMetrics.gutterMd),
+                        _StatsRow(
+                          total: docs.length,
+                          expiring: soon.length,
+                          expired: expired.length,
+                        ),
+                        if (soon.isNotEmpty || expired.isNotEmpty) ...[
+                          const SizedBox(height: AppMetrics.gutterMd),
+                          _ExpiryBanner(
+                            expiredCount: expired.length,
+                            soonCount: soon.length,
+                            onTap: widget.onOpenNotifications,
+                          ),
+                        ],
                         const SizedBox(height: AppMetrics.gutterLg),
                         _SectionHeader(onViewAll: widget.onOpenCards),
                         const SizedBox(height: AppMetrics.gutterSm),
                         if (docs.isEmpty)
-                          Container(
-                            decoration: BoxDecoration(
-                              color: c.card,
-                              borderRadius: BorderRadius.circular(
-                                AppMetrics.radiusLg,
-                              ),
-                              border: Border.all(color: c.outlineVariant),
-                            ),
-                            child: WalletEmptyState(
-                              icon: Icons.add_card,
-                              title: s.emptyDocsTitle,
-                              description: s.emptyDocsDesc,
-                              action: _CompactButton(
-                                label: s.addDocument,
-                                onTap: _openEditor,
-                              ),
-                            ),
-                          )
+                          _EmptyDocumentsCard(onAdd: _openEditor)
                         else
                           SizedBox(
                             height: 152,
@@ -185,14 +200,13 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ),
                         const SizedBox(height: AppMetrics.gutterSm),
-                        _ActionTiles(
-                          docCount: docs.length,
-                          expiredCount: repo.expired().length,
-                          expiringCount: repo.expiringSoon().length,
+                        _QuickAccessGrid(
                           onOpenCards: widget.onOpenCards,
+                          onOpenTravel: widget.onOpenTravel,
                           onOpenReminders: widget.onOpenNotifications,
-                          onOpenSecurity: () => showSettingsSheet(context),
                           onOpenProfile: widget.onOpenProfile,
+                          onScan: _scanCard,
+                          onAdd: _openEditor,
                         ),
                       ],
                     ),
@@ -207,8 +221,8 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-class _AppBar extends StatelessWidget {
-  const _AppBar({
+class _HomeAppBar extends StatelessWidget {
+  const _HomeAppBar({
     required this.onSearch,
     required this.onSettings,
     required this.onNotifications,
@@ -239,27 +253,33 @@ class _AppBar extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            width: 32,
-            height: 32,
+            width: 36,
+            height: 36,
             decoration: BoxDecoration(
-              color: c.primary,
-              borderRadius: BorderRadius.circular(AppMetrics.radiusSm),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [c.primary, c.primaryContainer],
+              ),
+              borderRadius: BorderRadius.circular(AppMetrics.radiusMd),
             ),
-            child: const Icon(
-              Icons.account_balance_wallet,
-              size: 18,
-              color: Colors.white,
+            child: Icon(
+              Icons.account_balance_wallet_rounded,
+              size: 20,
+              color: c.onPrimary,
             ),
           ),
           const SizedBox(width: AppMetrics.gutterSm),
           Expanded(
             child: Text(
-              AppStrings.of(context).appTitle,
+              s.appTitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: AppText.headlineSmall.copyWith(color: c.onSurface),
             ),
           ),
           _IconAction(
-            icon: Icons.search,
+            icon: Icons.search_rounded,
             tooltip: s.isRtl ? 'بحث' : 'Search',
             onTap: onSearch,
           ),
@@ -328,33 +348,33 @@ class _ProfileSummaryCard extends StatelessWidget {
           end: Alignment.bottomRight,
           colors: [c.primary, c.primaryContainer],
         ),
-        borderRadius: BorderRadius.circular(AppMetrics.radiusLg),
+        borderRadius: BorderRadius.circular(AppMetrics.radiusXl),
         boxShadow: [
           BoxShadow(
-            color: c.primary.withValues(alpha: 0.22),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
+            color: c.primary.withValues(alpha: 0.25),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
           ),
         ],
       ),
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(AppMetrics.radiusLg),
+        borderRadius: BorderRadius.circular(AppMetrics.radiusXl),
         child: InkWell(
-          borderRadius: BorderRadius.circular(AppMetrics.radiusLg),
+          borderRadius: BorderRadius.circular(AppMetrics.radiusXl),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.all(AppMetrics.gutterMd),
+            padding: const EdgeInsets.all(AppMetrics.gutterLg),
             child: Row(
               children: [
                 GestureDetector(
                   onTap: onEditPhoto,
                   child: Container(
-                    width: 48,
-                    height: 48,
+                    width: 56,
+                    height: 56,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 2),
+                      border: Border.all(color: Colors.white, width: 2.5),
                     ),
                     child: ClipOval(
                       child: VaultImage(
@@ -377,9 +397,11 @@ class _ProfileSummaryCard extends StatelessWidget {
                         repo.ownerName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppText.titleMedium.copyWith(color: Colors.white),
+                        style: AppText.titleMedium.copyWith(
+                          color: Colors.white,
+                        ),
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: 4),
                       Row(
                         children: [
                           Expanded(
@@ -388,11 +410,12 @@ class _ProfileSummaryCard extends StatelessWidget {
                                   ? repo.walletId
                                   : maskWalletId(repo.walletId),
                               style: AppText.monoSmall.copyWith(
-                                color: Colors.white.withValues(alpha: 0.85),
+                                color: Colors.white.withValues(alpha: 0.88),
                               ),
                             ),
                           ),
                           IconButton(
+                            visualDensity: VisualDensity.compact,
                             iconSize: 18,
                             onPressed: onToggleWallet,
                             icon: Icon(
@@ -403,6 +426,7 @@ class _ProfileSummaryCard extends StatelessWidget {
                             ),
                           ),
                           IconButton(
+                            visualDensity: VisualDensity.compact,
                             iconSize: 18,
                             onPressed: onCopy,
                             icon: const Icon(Icons.copy, color: Colors.white),
@@ -412,8 +436,163 @@ class _ProfileSummaryCard extends StatelessWidget {
                     ],
                   ),
                 ),
+                const Icon(Icons.chevron_right, color: Colors.white70),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _StatsRow extends StatelessWidget {
+  const _StatsRow({
+    required this.total,
+    required this.expiring,
+    required this.expired,
+  });
+
+  final int total;
+  final int expiring;
+  final int expired;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    final c = WalletColors.of(context);
+    return Row(
+      children: [
+        Expanded(
+          child: _StatCard(
+            label: s.allDocuments,
+            value: '$total',
+            icon: Icons.folder_copy_outlined,
+            color: c.primary,
+          ),
+        ),
+        const SizedBox(width: AppMetrics.gutterSm),
+        Expanded(
+          child: _StatCard(
+            label: s.expiringSoonLabel,
+            value: '$expiring',
+            icon: Icons.schedule_rounded,
+            color: c.tertiary,
+          ),
+        ),
+        const SizedBox(width: AppMetrics.gutterSm),
+        Expanded(
+          child: _StatCard(
+            label: s.expired,
+            value: '$expired',
+            icon: Icons.error_outline_rounded,
+            color: c.error,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _StatCard extends StatelessWidget {
+  const _StatCard({
+    required this.label,
+    required this.value,
+    required this.icon,
+    required this.color,
+  });
+
+  final String label;
+  final String value;
+  final IconData icon;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = WalletColors.of(context);
+    return Container(
+      padding: const EdgeInsets.all(AppMetrics.gutterMd),
+      decoration: BoxDecoration(
+        color: c.card,
+        borderRadius: BorderRadius.circular(AppMetrics.radiusLg),
+        border: Border.all(color: c.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 30,
+            height: 30,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.16),
+              borderRadius: BorderRadius.circular(AppMetrics.radiusSm),
+            ),
+            child: Icon(icon, size: 17, color: color),
+          ),
+          const SizedBox(height: AppMetrics.gutterSm),
+          Text(
+            value,
+            style: AppText.headlineMedium.copyWith(color: c.onSurface),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppText.labelSmall.copyWith(color: c.onSurfaceVariant),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ExpiryBanner extends StatelessWidget {
+  const _ExpiryBanner({
+    required this.expiredCount,
+    required this.soonCount,
+    required this.onTap,
+  });
+
+  final int expiredCount;
+  final int soonCount;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    final c = WalletColors.of(context);
+    final hasExpired = expiredCount > 0;
+    final color = hasExpired ? c.error : c.tertiary;
+    final parts = <String>[
+      if (hasExpired) s.expiredCount(expiredCount),
+      if (soonCount > 0) s.soonCount(soonCount),
+    ];
+    return Material(
+      color: color.withValues(alpha: 0.12),
+      borderRadius: BorderRadius.circular(AppMetrics.radiusLg),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppMetrics.radiusLg),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(AppMetrics.gutterMd),
+          child: Row(
+            children: [
+              Icon(
+                hasExpired
+                    ? Icons.warning_amber_rounded
+                    : Icons.notifications_active_outlined,
+                color: color,
+              ),
+              const SizedBox(width: AppMetrics.gutterSm),
+              Expanded(
+                child: Text(
+                  parts.join(' · '),
+                  style: AppText.labelMedium.copyWith(color: c.onSurface),
+                ),
+              ),
+              Icon(Icons.chevron_right, size: 20, color: color),
+            ],
           ),
         ),
       ),
@@ -444,8 +623,33 @@ class _SectionHeader extends StatelessWidget {
   }
 }
 
-class _CompactButton extends StatelessWidget {
-  const _CompactButton({required this.label, required this.onTap});
+class _EmptyDocumentsCard extends StatelessWidget {
+  const _EmptyDocumentsCard({required this.onAdd});
+
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    final c = WalletColors.of(context);
+    return Container(
+      decoration: BoxDecoration(
+        color: c.card,
+        borderRadius: BorderRadius.circular(AppMetrics.radiusLg),
+        border: Border.all(color: c.outlineVariant),
+      ),
+      child: WalletEmptyState(
+        icon: Icons.add_card,
+        title: s.emptyDocsTitle,
+        description: s.emptyDocsDesc,
+        action: _PrimaryPill(label: s.addDocument, onTap: onAdd),
+      ),
+    );
+  }
+}
+
+class _PrimaryPill extends StatelessWidget {
+  const _PrimaryPill({required this.label, required this.onTap});
 
   final String label;
   final VoidCallback onTap;
@@ -474,57 +678,79 @@ class _CompactButton extends StatelessWidget {
   }
 }
 
-class _ActionTiles extends StatelessWidget {
-  const _ActionTiles({
-    required this.docCount,
-    required this.expiredCount,
-    required this.expiringCount,
+class _QuickAccessGrid extends StatelessWidget {
+  const _QuickAccessGrid({
     required this.onOpenCards,
+    required this.onOpenTravel,
     required this.onOpenReminders,
-    required this.onOpenSecurity,
     required this.onOpenProfile,
+    required this.onScan,
+    required this.onAdd,
   });
 
-  final int docCount;
-  final int expiredCount;
-  final int expiringCount;
   final VoidCallback onOpenCards;
+  final VoidCallback onOpenTravel;
   final VoidCallback onOpenReminders;
-  final VoidCallback onOpenSecurity;
   final VoidCallback onOpenProfile;
+  final VoidCallback onScan;
+  final VoidCallback onAdd;
 
   @override
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
     final c = WalletColors.of(context);
     final tiles = [
-      (Icons.credit_card, s.tabCards, onOpenCards),
-      (Icons.event, s.notificationsTitle, onOpenReminders),
-      (Icons.fingerprint, s.security, onOpenSecurity),
-      (Icons.person_outline, s.myProfile, onOpenProfile),
+      (Icons.credit_card_rounded, s.tabCards, c.primary, onOpenCards),
+      (Icons.flight_rounded, s.tabTravel, c.primary, onOpenTravel),
+      (
+        Icons.notifications_active_outlined,
+        s.notificationsTitle,
+        c.tertiary,
+        onOpenReminders,
+      ),
+      (Icons.person_rounded, s.myProfile, c.primary, onOpenProfile),
+      (Icons.document_scanner_outlined, s.scanCard, c.primary, onScan),
+      (Icons.add_rounded, s.addDocument, c.primary, onAdd),
     ];
+    final width = (MediaQuery.sizeOf(context).width - 32 - 8) / 2;
     return Wrap(
       spacing: AppMetrics.gutterSm,
       runSpacing: AppMetrics.gutterSm,
       children: [
         for (final tile in tiles)
           SizedBox(
-            width: (MediaQuery.sizeOf(context).width - 32 - 8) / 2,
+            width: width > 220 ? 220 : width,
             child: Material(
               color: c.card,
-              borderRadius: BorderRadius.circular(AppMetrics.radiusMd),
+              borderRadius: BorderRadius.circular(AppMetrics.radiusLg),
               child: InkWell(
-                borderRadius: BorderRadius.circular(AppMetrics.radiusMd),
-                onTap: tile.$3,
-                child: Padding(
+                borderRadius: BorderRadius.circular(AppMetrics.radiusLg),
+                onTap: tile.$4,
+                child: Container(
                   padding: const EdgeInsets.all(AppMetrics.gutterMd),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(AppMetrics.radiusLg),
+                    border: Border.all(color: c.outlineVariant),
+                  ),
                   child: Row(
                     children: [
-                      Icon(tile.$1, size: 20, color: c.primary),
+                      Container(
+                        width: 34,
+                        height: 34,
+                        decoration: BoxDecoration(
+                          color: tile.$3.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(
+                            AppMetrics.radiusSm,
+                          ),
+                        ),
+                        child: Icon(tile.$1, size: 18, color: tile.$3),
+                      ),
                       const SizedBox(width: AppMetrics.gutterSm),
                       Expanded(
                         child: Text(
                           tile.$2,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: AppText.labelMedium.copyWith(color: c.onCard),
                         ),
                       ),
@@ -550,7 +776,7 @@ class _SearchSheet extends StatefulWidget {
 
 class _SearchSheetState extends State<_SearchSheet> {
   final _controller = TextEditingController();
-  List<dynamic> _results = const [];
+  List<DocumentRecord> _results = const [];
 
   @override
   void dispose() {
@@ -559,8 +785,7 @@ class _SearchSheetState extends State<_SearchSheet> {
   }
 
   void _search() {
-    final repo = widget.repo;
-    setState(() => _results = repo.search(_controller.text) as List<dynamic>);
+    setState(() => _results = widget.repo.search(_controller.text));
   }
 
   @override
@@ -570,7 +795,7 @@ class _SearchSheetState extends State<_SearchSheet> {
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: Container(
-        height: MediaQuery.sizeOf(context).height * 0.7,
+        height: MediaQuery.sizeOf(context).height * 0.72,
         decoration: BoxDecoration(
           color: c.surface,
           borderRadius: const BorderRadius.vertical(
@@ -583,24 +808,52 @@ class _SearchSheetState extends State<_SearchSheet> {
               padding: const EdgeInsets.all(AppMetrics.gutterMd),
               child: TextField(
                 controller: _controller,
+                autofocus: true,
                 onChanged: (_) => _search(),
                 decoration: InputDecoration(
                   hintText: s.isRtl ? 'بحث' : 'Search',
+                  prefixIcon: const Icon(Icons.search),
                 ),
               ),
             ),
             Expanded(
-              child: ListView.builder(
-                itemCount: _results.length,
-                itemBuilder: (context, index) {
-                  final doc = _results[index] as DocumentRecord;
-                  return ListTile(
-                    title: Text(doc.fullName),
-                    subtitle: Text(doc.documentNumber),
-                    onTap: () => Navigator.of(context).pop(),
-                  );
-                },
-              ),
+              child: _results.isEmpty
+                  ? WalletEmptyState(
+                      icon: Icons.search_off_rounded,
+                      title: s.isRtl ? 'لا توجد نتائج' : 'No results',
+                      description: '',
+                    )
+                  : ListView.separated(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppMetrics.pageMargin,
+                        0,
+                        AppMetrics.pageMargin,
+                        AppMetrics.gutterLg,
+                      ),
+                      itemCount: _results.length,
+                      separatorBuilder: (_, _) =>
+                          const SizedBox(height: AppMetrics.gutterSm),
+                      itemBuilder: (context, index) {
+                        final doc = _results[index];
+                        final style = docStyleFor(doc.type);
+                        return DocumentListTile(
+                          icon: style.icon,
+                          color: style.accent,
+                          title: doc.fullName,
+                          subtitle:
+                              '${s.typeLabel(doc.type.name)} · ${doc.documentNumber}',
+                          onTap: () {
+                            Navigator.of(context).pop();
+                            Navigator.of(context).push<bool>(
+                              MaterialPageRoute<bool>(
+                                builder: (_) =>
+                                    DocumentEditorScreen(initial: doc),
+                              ),
+                            );
+                          },
+                        );
+                      },
+                    ),
             ),
           ],
         ),
